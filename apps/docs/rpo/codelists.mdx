@@ -1,0 +1,106 @@
+---
+title: Codelists
+description: Controlled vocabularies referenced by `CodeValue` fields across the API.
+---
+
+---
+
+## What is a codelist?
+
+Categorical fields like legal form, legal status, and municipality return a `CodeValue` — not just a string. Along with the human-readable `value` label, you get a stable `code` and a `codelistCode` identifying which vocabulary it belongs to.
+
+```json highlight={3,4}
+{
+  "value": "spoločnosť s ručením obmedzeným",
+  "code": "112",
+  "codelistCode": "CL000056"
+}
+```
+
+- `value` — human-readable label in Slovak. Use for display.
+- `code` — stable entry key. Use for storing, filtering, and comparing.
+- `codelistCode` — identifies which codelist this value belongs to.
+
+<Note>
+  Most codelists are published by the Statistical Office of the Slovak Republic (ŠÚ SR). `UCE` and `STA` are maintained by the Ministry of Interior and are not publicly available in the same way.
+</Note>
+
+---
+
+## Why codes matter
+
+`code` is a stable key that never changes — the Slovak `value` label can. A legal form might get a wording update, a typo fix, or a punctuation change in the source data. The code behind it won't.
+
+Two situations where this matters:
+
+- **Storing or comparing data.** Always store `code`, not `value`. Matching on a label that could silently change will eventually break.
+- **Building in another language.** Use `code` as a key into your own translation table instead of parsing Slovak strings.
+
+<Warning>
+  `code` can be an empty string when no matching codelist entry exists. Always guard against `""` before using it as a lookup key.
+</Warning>
+
+---
+
+## Codelist reference
+
+| Code | Description | Used on |
+| --- | --- | --- |
+| `CL000025` | Municipality | `address.municipality` |
+| `CL000056` | Legal form | `legalForms[].value` |
+| `CL000062` | Title before name | `personName.prefixes[]` |
+| `CL000063` | Title after name | `personName.postfixes[]` |
+| `CL000083` | Currency unit | `equities` |
+| `CL000086` | Country | `address.country` |
+| `CL005205` | Economic activity | `statisticalCodes` |
+| `CL010010` | ESA 2010 institutional sub-sector | `statisticalCodes` |
+| `CL010108` | Legal status | `legalStatuses[].value` |
+| `CL010109` | Type of interested party | `stakeholders[].stakeholderType` |
+| `CL010110` | Type of organisational unit | `organizationUnits` |
+| `CL010111` | Type of share | `equities.shares` |
+| `CL010112` | Source register | `sourceRegister` |
+| `CL010113` | Type of statutory body | `statutoryBodies[].stakeholderType` |
+| `CL010141` | City quarter | `address.district` |
+| `CL010470` | Role in collective statutory body | `statutoryBodies[].statutoryBodyMember` |
+| `UCE` | Municipality (Ministry of Interior) | `address.municipality`, `address.district` |
+| `STA` | Country (Ministry of Interior) | `address.country` |
+
+---
+
+## Dual codelists on address fields
+
+`municipality`, `district`, and `country` can reference entries from either an ŠÚ SR or a Ministry of Interior codelist, depending on which source register the entity comes from. Always check `codelistCode` before doing a lookup.
+
+| Field | ŠÚ SR | Ministry of Interior |
+| --- | --- | --- |
+| `municipality` | `CL000025` | `UCE` |
+| `district` | `CL010141` | `UCE` |
+| `country` | `CL000086` | `STA` |
+
+```js
+if (address.municipality.codelistCode === "CL000025") {
+  // Statistical Office codelist
+} else if (address.municipality.codelistCode === "UCE") {
+  // Ministry of Interior codelist
+}
+```
+
+---
+
+## Filtering by code
+
+When filtering programmatically, match on both `code` and `codelistCode` to avoid false positives — the same code string can appear in different codelists with different meanings.
+
+```js
+const isSro = entity.legalForms
+  .filter(f => !f.validTo)
+  .some(f =>
+    f.value.codelistCode === "CL000056" &&
+    f.value.code === "112"
+  );
+
+// Safe display fallback
+const legalFormLabel = entity.legalForms
+  .find(f => !f.validTo)
+  ?.value.value ?? "—";
+```

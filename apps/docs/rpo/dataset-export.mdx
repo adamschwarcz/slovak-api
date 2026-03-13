@@ -1,0 +1,144 @@
+---
+title: "Dataset export"
+description: "Download the full RPO register as compressed JSON files."
+---
+
+---
+
+## How it works
+
+The RPO dataset export gives you the full RPO register as compressed JSON files. It is the right choice when you need a local copy of the register or want to process many entities at once.
+
+---
+
+## API or export?
+
+| Use case | Best choice |
+|----------|-------------|
+| Look up a single entity by IČO | REST API |
+| Fetch one entity on demand | REST API |
+| Store the full register locally | Dataset export |
+| Process many entities at once | Dataset export |
+| Build a search index or analytics pipeline | Dataset export |
+| Keep your database in sync | Dataset export |
+
+---
+
+## Export location
+
+All files are publicly available at:
+
+```
+https://frkqbrydxwdp.compat.objectstorage.eu-frankfurt-1.oraclecloud.com/susr-rpo/
+```
+
+No authentication required.
+
+---
+
+## Batch types
+
+The export is published in two batch types.
+
+### Init batch
+
+A full snapshot of the register. Use this to build your initial baseline.
+
+- **Prefix:** `batch-init/`
+- **Pattern:** `init_yyyy-mm-dd_nnn.json.gz`
+- **Generated:** monthly, on the first Saturday of the month
+
+```
+batch-init/init_2025-07-05_001.json.gz
+batch-init/init_2025-07-05_002.json.gz
+...
+batch-init/init_2025-07-05_022.json.gz
+```
+
+### Daily batch
+
+Incremental updates containing records added or changed since the previous day.
+
+- **Prefix:** `batch-daily/`
+- **Pattern:** `actual_yyyy-mm-dd.json.gz`
+- **Generated:** daily
+
+```
+batch-daily/actual_2025-07-06.json.gz
+batch-daily/actual_2025-07-07.json.gz
+```
+
+---
+
+## What the files contain
+
+Each file contains compressed JSON records shaped like the [Detail API response](/api-reference/detail-id), including identifiers, names, addresses, legal form, legal status, activities, stakeholders, statutory bodies, and organization units.
+
+Two fields present in the live API are not included in export files:
+
+- `dbModificationDate`
+- `license`
+
+---
+
+## Recommended workflow
+
+<Steps>
+  <Step title="Download the latest init batch">
+    Start with the newest init batch. This is your complete baseline.
+
+    ```bash
+    curl -O "https://frkqbrydxwdp.compat.objectstorage.eu-frankfurt-1.oraclecloud.com/susr-rpo/batch-init/init_2025-07-05_001.json.gz"
+    ```
+  </Step>
+
+  <Step title="Decompress and parse">
+    Each file is gzip-compressed. Decompress and stream the JSON records.
+
+    ```bash
+    gunzip -c init_2025-07-05_001.json.gz | head -n 5
+    ```
+  </Step>
+
+  <Step title="Load into your storage">
+    Insert or upsert records into your database, warehouse, or search index. The record shape follows the [Detail API response](/api-reference/detail-id), so the API reference is useful here.
+  </Step>
+
+  <Step title="Stay current with daily batches">
+    Once your baseline is loaded, apply daily batches to keep your copy current.
+
+    ```bash
+    curl -O "https://frkqbrydxwdp.compat.objectstorage.eu-frankfurt-1.oraclecloud.com/susr-rpo/batch-daily/actual_2025-07-06.json.gz"
+    ```
+  </Step>
+</Steps>
+
+---
+
+## Considerations
+
+- Export batches are retained for **45 days only** — download files before they expire.
+- Data refreshes overnight — recent changes may not appear for up to **24 hours**.
+- Beneficial owner data is not publicly exposed without demonstrating legitimate interest.
+
+---
+
+## Resources
+
+<CardGroup cols={2}>
+  <Card title="Getting started" icon="rocket" href="/rpo/getting-started">
+    New to RPO? Start here before diving into the export.
+  </Card>
+
+  <Card title="Data models" icon="cube" href="/rpo/data-models">
+    Types, fields, and the conventions that apply across the entire API.
+  </Card>
+
+  <Card title="Search API reference" icon="magnifying-glass" href="/api-reference/search">
+    Detailed specification of the `/search` endpoint.
+  </Card>
+
+  <Card title="Detail API reference" icon="list-tree" href="/api-reference/detail">
+    Detailed specification of the `/detail` endpoint.
+  </Card>
+</CardGroup>

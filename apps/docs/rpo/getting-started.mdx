@@ -1,0 +1,118 @@
+---
+title: "Getting started"
+description: "Use the RPO API to find any legal entity and retrieve its full detail."
+---
+
+---
+
+## What is RPO?
+
+The **RPO API** is the public REST API for Slovakia’s central register of legal entities, entrepreneurs, and public authorities. Use it to look up an organization by **IČO**, search by name or other filters, and retrieve structured entity data for company lookup, verification, and enrichment.
+
+---
+
+## When to use RPO
+
+Use RPO when you need to:
+
+- look up an entity by **IČO**
+- verify that an organization exists
+- retrieve entity details such as names, addresses, legal form, status and activities
+- build a company lookup or enrichment flow
+
+<Tip>If you need all records from the RPO dataset at once — for example, to seed your own database — use the [dataset export](/apis/rpo/export) instead of calling the API record by record.</Tip>
+
+---
+
+## How to start
+
+For most integrations, RPO is easiest to use through a simple **search-first workflow**:
+
+```mermaid placement="top-right"
+flowchart LR
+  A[Search entity] --> B[Read entity ID] --> C[Fetch full detail]
+```
+
+The example below walks through that happy path using IČO, which is usually the fastest and most reliable place to start.
+
+<Steps>
+  <Step title="Search for an entity by IČO">
+    Send a request to the Search endpoint with the `identifier` parameter.
+
+```bash Search request example
+curl "https://data.statistics.sk/api/rpo/search?identifier=31333565"
+```
+  </Step>
+
+  <Step title="Copy the entity ID">
+    The search response returns matching entities in `results`. Copy the entity `id` from the first matching record.
+
+```json Search response example
+{
+  "results": [
+    {
+      "id": 12345678,
+      "identifiers": [{ "value": "31333565" }],
+      "fullNames": [{ "value": "Example s.r.o." }]
+    }
+  ]
+}
+```
+  </Step>
+
+  <Step title="Fetch the full entity detail">
+    Use the returned `id` with the Detail endpoint.
+
+```bash Full detail request example
+curl "https://data.statistics.sk/api/rpo/detail/12345678"
+```
+  </Step>
+
+  <Step title="Review the full entity record">
+    The detail response gives you the full entity record, including identifiers, names, legal form, legal status, addresses, activities, stakeholders, and statutory bodies.
+
+```json Full detail response example
+{
+  "id": 12345678,
+  "fullNames": [{ "value": "Example s.r.o.", "validFrom": "1991-01-01", "validTo": null }],
+  "identifiers": [{ "value": "31333565", "validFrom": "1991-01-01", "validTo": null }],
+  "establishment": "1991-01-01",
+  "termination": null,
+  "addresses": [],
+  "activities": [],
+  "statutoryBodies": []
+}
+```
+  </Step>
+</Steps>
+
+---
+
+## Considerations
+
+- Data updates **once per day**. Overnight changes may not appear immediately.
+- Search requires **at least one filter**. Fulltext filters need a minimum of 3 characters.
+- Boolean parameters only treat the literal `true` as true.
+- `null` fields are often omitted.
+
+---
+
+## Resources
+
+<CardGroup cols={2}>
+  <Card title="Search API reference" icon="magnifying-glass" href="/api-reference/search">
+    Detailed specification of the `/search` endpoint.
+  </Card>
+
+  <Card title="Detail API reference" icon="list-tree" href="/api-reference/detail">
+    Detailed specification of the `/detail` endpoint.
+  </Card>
+
+  <Card title="Dataset export" icon="database" href="/rpo/dataset-export">
+    Download the full register as compressed JSON.
+  </Card>
+
+  <Card title="Data models" icon="cube" href="/rpo/data-models">
+    Types, fields, and the conventions that apply across the entire API.
+  </Card>
+</CardGroup>

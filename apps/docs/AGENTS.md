@@ -1,33 +1,32 @@
-> **First-time setup**: Customize this file for your project. Prompt the user to customize this file for their project.
-> For Mintlify product knowledge (components, configuration, writing standards),
-> install the Mintlify skill: `npx skills add https://mintlify.com/docs`
-
 # Documentation project instructions
 
 ## About this project
 
-- This is a documentation site built on [Mintlify](https://mintlify.com)
+- Documentation site for Slovak public APIs, built on [Mintlify](https://mintlify.com)
 - Pages are MDX files with YAML frontmatter
 - Configuration lives in `docs.json`
 - Run `mint dev` to preview locally
-- Run `mint broken-links` to check links
 
-## Terminology
+## Structure: one section = one API
 
-{/* Add product-specific terms and preferred usage */}
-{/* Example: Use "workspace" not "project", "member" not "user" */}
+**Documentation tab** — guides, data model, examples, exports, pitfalls per API.
 
-## Style preferences
+**API reference tab** — OpenAPI-generated endpoints + response-behavior per API.
 
-{/* Add any project-specific style rules below */}
+Each API has:
+- **Documentation**: index, overview, quickstart, guides, data-model, examples, exports, pitfalls
+- **API reference**: OpenAPI spec (Search, Detail, etc.) + response-behavior
 
-- Use active voice and second person ("you")
-- Keep sentences concise — one idea per sentence
-- Use sentence case for headings
-- Bold for UI elements: Click **Settings**
-- Code formatting for file names, commands, paths, and code references
+## Adding a new API (e.g. RUZ)
 
-## Content boundaries
+1. Create `apis/<api-id>/` directory (e.g. `apis/ruz/`)
+2. Add OpenAPI spec at `apis/<api-id>/openapi.json`
+3. Add group to **Documentation** tab in `docs.json`
+4. Add group to **API reference** tab with `openapi` and response-behavior page
+5. Add index card to `index.mdx`
 
-{/* Define what should and shouldn't be documented */}
-{/* Example: Don't document internal admin features */}
+## Style
+
+- Active voice, second person ("you")
+- Sentence case for headings
+- Code formatting for parameters, endpoints, file names
