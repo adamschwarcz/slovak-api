@@ -40,7 +40,7 @@ The example below walks through that happy path using IČO, which is usually the
     Send a request to the Search endpoint with the `identifier` parameter.
 
 ```bash Search request example
-curl "https://data.statistics.sk/api/rpo/search?identifier=31333565"
+curl "https://api.statistics.sk/rpo/v1/search?identifier=31333565"
 ```
   </Step>
 
@@ -64,7 +64,7 @@ curl "https://data.statistics.sk/api/rpo/search?identifier=31333565"
     Use the returned `id` with the Detail endpoint.
 
 ```bash Full detail request example
-curl "https://data.statistics.sk/api/rpo/detail/12345678"
+curl "https://api.statistics.sk/rpo/v1/entity/12345678"
 ```
   </Step>
 

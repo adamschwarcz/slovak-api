@@ -17,10 +17,11 @@
       {
         "group": "Register právnických osôb",
         "pages": [
+          "rpo/getting-started",
           {
-            "group": "REST API",
+            "group": "API Reference",
             "openapi": "rpo/openapi.json",
-            "pages": ["rpo/getting-started", "GET /search", "GET /detail/{id}"]
+            "pages": ["GET /search", "GET /entity/{id}"]
           },
           "rpo/dataset-export",
           "rpo/data-models",

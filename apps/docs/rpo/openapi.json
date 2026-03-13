@@ -11,7 +11,7 @@
   },
   "servers": [
     {
-      "url": "https://data.statistics.sk/api/rpo",
+      "url": "https://api.statistics.sk/rpo/v1",
       "description": "Production"
     }
   ],
@@ -215,9 +215,9 @@
         }
       }
     },
-    "/detail/{id}": {
+    "/entity/{id}": {
       "get": {
-        "summary": "Get entity detail",
+        "summary": "Retrieve entity detail",
         "description": "Returns the full record for the entity with the given `id`.",
         "x-mint": {
           "content": "## Filters\n\nBy default the response includes only current field values.\n\n| Parameter | When present |\n| --- | --- |\n| `showHistoricalData=true` | Includes past entries for all timed fields. |\n| `showOrganizationUnits=true` | Includes the entity's organisational units. |\n\n<Warning>Only the literal string `true` is accepted — `1`, `yes`, and other truthy values silently evaluate to false.</Warning>\n\n## Working with timed fields\n\nMost array fields are time-scoped — the current value is always the entry with no `validTo`.\n\n```js\n// Current name\nconst name = entity.fullNames.find(e => !e.validTo)?.value;\n\n// Current address\nconst address = entity.addresses.find(a => !a.validTo);\nconsole.log(address?.formatedAddress);\n```\n\n## Common patterns\n\n<AccordionGroup>\n  <Accordion title=\"Fetch a basic entity record\">\n    Returns current field values only.\n\n    ```bash\n    GET /detail/12345678\n    ```\n  </Accordion>\n\n  <Accordion title=\"Fetch with full history\">\n    Includes all historical entries for timed fields — past names, addresses, legal forms, and more.\n\n    ```bash\n    GET /detail/12345678?showHistoricalData=true\n    ```\n  </Accordion>\n\n  <Accordion title=\"Fetch with organisational units\">\n    ```bash\n    GET /detail/12345678?showOrganizationUnits=true\n    ```\n  </Accordion>\n\n  <Accordion title=\"Check if an entity is active\">\n    `termination` is absent when the entity is still active — null fields are omitted from the response entirely.\n\n    ```js\n    const isActive = entity.termination == null;\n    ```\n  </Accordion>\n\n  <Accordion title=\"Get the current legal form\">\n    Legal form is a `TimedCodeValueEntry` — find the current entry, then read the label from `.value.value`.\n\n    ```js\n    const form = entity.legalForms.find(f => !f.validTo);\n    console.log(form?.value.value); // \"spoločnosť s ručením obmedzeným\"\n    console.log(form?.value.code);  // \"112\"\n    ```\n  </Accordion>\n\n  <Accordion title=\"List current statutory bodies\">\n    ```js\n    const current = entity.statutoryBodies.filter(b => !b.validTo);\n\n    current.forEach(b => {\n      const name = b.personName?.formatedName ?? b.fullName;\n      console.log(name);\n    });\n    ```\n  </Accordion>\n</AccordionGroup>"
