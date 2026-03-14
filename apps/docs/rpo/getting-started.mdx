@@ -17,23 +17,31 @@ Use RPO when you need to:
 
 - look up an entity by **IČO**
 - verify that an organization exists
-- retrieve entity details such as names, addresses, legal form, status and activities
+- Get entity details such as names, addresses, legal form, status and activities
 - build a company lookup or enrichment flow
 
 <Tip>If you need all records from the RPO dataset at once — for example, to seed your own database — use the [dataset export](/apis/rpo/export) instead of calling the API record by record.</Tip>
 
 ---
 
+## API endpoints
+
+RPO has two types of endpoints:
+
+| Type               | What it does                                                                 |
+| ------------------ | ---------------------------------------------------------------------------- |
+| **[Search](/apis/rpo/search)**         | Returns entities matching your filters (IČO, name, address, dates, etc.).    |
+| **[Entity detail](/apis/rpo/entity-detail)**  | Returns the full record for one entity by `id`.                              |
+
+
 ## How to start
 
-For most integrations, RPO is easiest to use through a simple **search-first workflow**:
+For most integrations, the fastest path is to look up an entity by IČO, and then fetch the full entity detail by its ID.
 
 ```mermaid placement="top-right"
 flowchart LR
   A[Search entity] --> B[Read entity ID] --> C[Fetch full detail]
 ```
-
-The example below walks through that happy path using IČO, which is usually the fastest and most reliable place to start.
 
 <Steps>
   <Step title="Search for an entity by IČO">

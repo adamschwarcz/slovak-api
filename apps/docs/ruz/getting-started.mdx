@@ -1,0 +1,210 @@
+---
+title: Getting started
+description: Use the RÚZ API to retrieve financial statements, reports, and annual reports for any Slovak accounting unit.
+---
+
+---
+
+## What is RÚZ?
+
+The **RÚZ API** is the public REST API for Slovakia's register of financial statements. It exposes the same data as [registeruz.sk](https://www.registeruz.sk) in JSON — accounting units, financial statements, financial reports, and annual reports — updated throughout the day as records are published.
+
+---
+
+## When to use RÚZ
+
+Use RÚZ when you need to:
+
+- retrieve **financial statements** or **annual reports** for a specific organization
+- access structured **financial report data** including table contents and attachments
+- build a pipeline that stays in sync with newly published statements
+- verify financial filings or enrich company data with accounting information
+
+<Tip>
+  RÚZ contains financial data only. For general company information — legal form, registered address, statutory bodies, shareholders — use the [RPO API](/rpo/getting-started) instead.
+</Tip>
+
+---
+ 
+## API endpoints
+
+RÚZ has three types of endpoints:
+
+| Type                 | What it does                                                                                                                 |
+| -------------------- | -------------------------------------------------------------------------------- |
+| **Identifier lists** | Returns paginated arrays of IDs filtered by `zmenene-od` (changed since).        |
+| **Entity details**   | Returns the full record for one entity by `id`.                                  |
+| **Codebooks**        | Returns reference data — legal forms, NACE, regions, districts, municipalities.  |
+
+## How to start
+
+For most integrations, the fastest path is to look up an accounting unit by IČO, then follow the links to its statements and reports.
+
+```mermaid placement="top-right"
+flowchart LR
+  A[Get the unit ID] --> B[Fetch unit detail] --> C[Fetch financial statements] --> D[Fetch financial reports]
+```
+
+<Steps>
+  <Step title="Get the accounting unit ID">
+    Call the accounting units list with a `zmenene-od` date and an `ico` filter.
+
+    ```bash Request
+    curl "https://www.registeruz.sk/cruz-public/api/uctovne-jednotky?zmenene-od=2000-01-01&ico=00603481"
+    ```
+
+    ```json Response
+    {
+      "id": [336953],
+      "existujeDalsieId": false
+    }
+    ```
+  </Step>
+
+  <Step title="Fetch the accounting unit detail">
+    Use the ID to get the full record — including links to all its statements and annual reports.
+
+    ```bash Request
+    curl "https://www.registeruz.sk/cruz-public/api/uctovna-jednotka?id=336953"
+    ```
+
+    ```json Response
+    {
+      "id": 336953,
+      "ico": "00603481",
+      "nazovUJ": "Hlavné mesto Slovenskej republiky Bratislava",
+      "datumZalozenia": "1991-01-01",
+      "idUctovnychZavierok": [340867, 497509, 1100864],
+      "idVyrocnychSprav": []
+    }
+    ```
+
+    `idUctovnychZavierok` is your entry point into this unit's financial statements.
+  </Step>
+
+  <Step title="Fetch a financial statement">
+    The statement detail links to its individual financial reports.
+
+    ```bash Request
+    curl "https://www.registeruz.sk/cruz-public/api/uctovna-zavierka?id=340867"
+    ```
+
+    ```json Response
+    {
+      "id": 340867,
+      "idUJ": 336953,
+      "obdobieOd": "2009-01",
+      "obdobieDo": "2009-12",
+      "typ": "Riadna",
+      "idUctovnychVykazov": [686260, 680247]
+    }
+    ```
+  </Step>
+
+  <Step title="Fetch a financial report">
+    The report contains structured table data (`tabulky`), a cover page (`titulnaStrana`), and downloadable attachments (`prilohy`).
+
+    ```bash Request
+    curl "https://www.registeruz.sk/cruz-public/api/uctovny-vykaz?id=686260"
+    ```
+  </Step>
+</Steps>
+
+---
+
+## Pagination
+
+All identifier list endpoints use a cursor pattern. When `existujeDalsieId` is `true`, fetch the next page by passing the last ID from the current response as `pokracovat-za-id`.
+
+```bash Paginated request example
+# First page
+curl ".../api/uctovne-jednotky?zmenene-od=2000-01-01&max-zaznamov=100"
+
+# Next page
+curl ".../api/uctovne-jednotky?zmenene-od=2000-01-01&max-zaznamov=100&pokracovat-za-id=12700"
+```
+
+Keep paginating until `existujeDalsieId` is `false`.
+
+<Info>
+  Default page size is 1000. Maximum is 10000. Use smaller pages during development.
+</Info>
+
+---
+
+## Incremental sync
+
+If you want to maintain a full local copy of Slovakia’s register of financial statements — for example to power search, run analysis, or avoid repeated API calls — you don't need to fetch everything on each run. The `zmenene-od` parameter lets you request only records that changed since a given date, so each run only processes what's new or updated.
+
+The pattern is the same for all entity types:
+
+1. **First run** — use `zmenene-od=2000-01-01` and store the date you started.
+2. **Later runs** — use your stored started date, then update it to when this run started.
+3. **Sub-day precision** — use a timestamp: `zmenene-od=2024-06-01T12:00:00Z`.
+
+```js Incremental sync example
+const since = loadLastSyncDate() ?? "2000-01-01";
+const runStarted = new Date().toISOString();
+
+let cursor = null;
+do {
+  const params = new URLSearchParams({ "zmenene-od": since, "max-zaznamov": "1000" });
+  if (cursor) params.set("pokracovat-za-id", cursor);
+
+  const { id, existujeDalsieId } = await fetch(`/api/uctovne-jednotky?${params}`).then(r => r.json());
+  await processIds(id);
+
+  cursor = existujeDalsieId ? id.at(-1) : null;
+} while (cursor);
+
+saveLastSyncDate(runStarted);
+```
+
+<Warning>
+  `zmenene-od` tracks changes to the entity itself — not its linked children. A new financial statement under an accounting unit does not update the unit's `datumPoslednejUpravy`. Sync each entity type with its own list endpoint.
+</Warning>
+
+---
+
+## Deleted records
+
+Deletions do happen. A deleted entity still appears in the changed-ID list, but its detail returns a minimal record with `stav: "ZMAZANÉ"`.
+
+```json Deleted record example
+{ "id": 316853, "datumPoslednejUpravy": "2013-08-21", "stav": "ZMAZANÉ" }
+```
+
+<Info>
+  Child records are also deleted and appear in their respective changed-ID lists. Check for `stav` on every detail response.
+</Info>
+
+---
+
+## Considerations
+
+- All dates are `YYYY-MM-DD`. Report periods use `YYYY-MM`.
+- Fields with no value are omitted — a missing key means no value.
+- Categorical values are returned as codes. Resolve them with the [codebook endpoints](/apis/ruz/codelists).
+- The current API version is returned in the `X-API-Version` response header.
+- Invalid or missing parameters return `400`. An unknown `id` returns `404`.
+---
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Identifier lists" icon="list" href="/apis/ruz/identifier-lists">
+    All list endpoints, parameters, and pagination for each entity type.
+  </Card>
+
+  <Card title="Entity details" icon="file-lines" href="/apis/ruz/entity-details">
+    Full field reference for accounting units, statements, reports, and annual reports.
+  </Card>
+
+  <Card title="Data models" icon="cube" href="/apis/ruz/data-models">
+    How units, statements, reports, and annual reports relate to each other.
+  </Card>
+
+  <Card title="Codebooks" icon="book" href="/apis/ruz/codelists">
+    Legal forms, NACE, ownership types, regions, districts, and municipalities.
+  </Card>
+</CardGroup>

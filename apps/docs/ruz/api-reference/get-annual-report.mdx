@@ -1,0 +1,48 @@
+---
+title: Get annual report
+description: Returns the full record for a single annual report.
+openapi: ruz/openapi.json GET /api/vyrocna-sprava
+---
+
+You can get annual report ID from the [accounting unit](/ruz/api-reference/get-accounting-unit).
+  
+<Tip>Learn more about [how it works](/ruz/how-it-works) and understand the key concepts of the API.</Tip>
+
+---
+
+## Common patterns
+
+<AccordionGroup>
+  <Accordion title="Follow links to financial reports">
+    The response includes `idUctovnychVykazov` which is an array of financial report IDs. You can fetch each one with [Get financial report](/api-reference/get-financial-report) to retrieve the full report (tables, cover page, attachments).
+
+    ```js Fetch financial reports linked to this annual report
+    // 1. Fetch the annual report
+    const annualReport = await fetchAnnualReport(2613005);
+
+    // 2. Fetch all financial reports linked to this annual report
+    const reports = await Promise.all(
+      (annualReport.idUctovnychVykazov ?? []).map(id => fetchReport(id))
+    );
+    ```
+  </Accordion>
+
+  <Accordion title="Downloading attachments">
+    Annual reports can include attachments such as scanned documents and PDFs. These are listed in the `prilohy` array.
+
+    Download the file from the attachment URL: 
+    <span className="text-sm">`https://www.registeruz.sk/domain/financialreport/attachment/{id}`</span>
+
+    ```js Download an attachment from an annual report
+    // 1. Pick the first attachment from the report
+    const attachment = annualReport.prilohy[0];
+
+    // 2. Download the file from the attachment URL
+    const file = await fetch(
+      `https://www.registeruz.sk/domain/financialreport/attachment/${attachment.id}`
+    );
+    ```
+
+    <Info>Reports with `pristupnostDat: "Neverejné"` return metadata and structure only — attachments are not publicly available.</Info>
+  </Accordion>
+</AccordionGroup>

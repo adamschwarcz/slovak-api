@@ -1,0 +1,38 @@
+---
+title: Syncing data
+description: How to fetch only recently updated records and keep a local copy in sync with RÚZ.
+---
+
+RÚZ list endpoints support **incremental sync** via the **`zmenene-od`** parameter: you receive only IDs of entities changed on or after a given date (or timestamp). That keeps traffic low and avoids re-downloading unchanged data.
+
+## How it works
+
+- **`zmenene-od`** (required on all list endpoints) — return IDs of entities whose `datumPoslednejUpravy` is on or after this value.
+- **Date only** — `YYYY-MM-DD`: all changes on that calendar day and later.
+- **Date and time** — `YYYY-MM-DDThh:mm:ssZ`: changes at or after that moment. Use this for sub-day precision (e.g. multiple syncs per day).
+
+```bash
+# All changes from 2025-07-01 onward
+GET /api/uctovne-jednotky?zmenene-od=2025-07-01
+
+# Changes from a specific time (e.g. last run at 14:30 UTC)
+GET /api/uctovne-jednotky?zmenene-od=2025-07-01T14:30:00Z
+```
+
+## Recommended workflow
+
+1. **First run** — Use an early date (e.g. `zmenene-od=2000-01-01`) and [page through](/ruz/pagination) until `existujeDalsieId` is `false`. Store the **date (and optionally time)** when you started this run.
+2. **Later runs** — Use that stored value as `zmenene-od`. You get only IDs changed since then. After each run, update your stored value to the start time of the run (or “now”) for the next sync.
+3. **Per entity type** — Sync accounting units, statements, reports, and annual reports separately. Each list has its own `zmenene-od`; you can keep one shared “last sync” value per type or one global value.
+
+<Warning>
+  **`zmenene-od` is per entity type.** A change to a financial report does not change the accounting unit’s “last modified” date. So if you care about reports, you must sync report lists (and optionally statement/annual-report lists) as well; syncing only accounting units is not enough.
+</Warning>
+
+## Full sync vs incremental
+
+| Goal | Use |
+|------|-----|
+| One-off or initial dump | `zmenene-od=2000-01-01` (or another past date) and paginate to the end. |
+| Regular updates | Store the start time of the previous run; use it as `zmenene-od` on the next run. |
+| Multiple syncs per day | Use the timestamp form `YYYY-MM-DDThh:mm:ssZ` and store the exact time of the last run. |

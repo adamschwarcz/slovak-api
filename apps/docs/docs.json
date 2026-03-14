@@ -20,12 +20,72 @@
           "rpo/getting-started",
           {
             "group": "API Reference",
-            "openapi": "rpo/openapi.json",
-            "pages": ["GET /search", "GET /entity/{id}"]
+            "pages": [
+              "rpo/api-reference/search-entities",
+              "rpo/api-reference/get-entity-detail"
+            ]
           },
           "rpo/dataset-export",
           "rpo/data-models",
           "rpo/codelists"
+        ]
+      },
+      {
+        "group": "Register účtovných závierok",
+        "pages": [
+          "ruz/getting-started",
+          "ruz/how-it-works",
+          {
+            "group": "API Reference",
+            "openapi": "ruz/openapi.json",
+            "pages": [
+              {
+                "group": "Identifier lists",
+                "pages": [
+                  "ruz/api-reference/list-accounting-units",
+                  "ruz/api-reference/list-financial-statements",
+                  "ruz/api-reference/list-financial-reports",
+                  "ruz/api-reference/list-annual-reports"
+                ]
+              },
+              {
+                "group": "Entity details",
+                "pages": [
+                  "ruz/api-reference/get-accounting-unit",
+                  "ruz/api-reference/get-financial-statement",
+                  "ruz/api-reference/get-financial-report",
+                  "ruz/api-reference/get-annual-report"
+                ]
+              },
+              {
+                "group": "Remaining counts",
+                "pages": [
+                  "ruz/api-reference/count-accounting-units",
+                  "ruz/api-reference/count-financial-statements",
+                  "ruz/api-reference/count-financial-reports",
+                  "ruz/api-reference/count-annual-reports"
+                ]
+              },
+              {
+                "group": "Templates",
+                "pages": ["GET /api/sablony", "GET /api/sablona"]
+              },
+              {
+                "group": "Codebooks",
+                "pages": [
+                  "GET /api/sk-nace",
+                  "GET /api/pravne-formy",
+                  "GET /api/druhy-vlastnictva",
+                  "GET /api/velkosti-organizacie",
+                  "GET /api/kraje",
+                  "GET /api/okresy",
+                  "GET /api/sidla"
+                ]
+              }
+            ]
+          },
+          "ruz/pagination",
+          "ruz/syncing-data"
         ]
       }
     ]

@@ -1,0 +1,63 @@
+---
+title: Search entities
+description: Returns a list of legal entities matching the given filters.
+openapi: rpo/openapi.json GET /search
+---
+
+## Filters
+
+All filters combine with `AND` logic — every filter added narrows the results.
+
+| Filter type | Behaviour |
+| --- | --- |
+| Exact match | Used by `identifier` and `orgUnitsIdentifier`. |
+| Fulltext | Case and diacritic insensitive. Minimum 3 characters. |
+| Date range | Format must be `YYYY-MM-DD` — anything else returns `400`. |
+
+## Result limits
+
+Search returns a maximum of 500 results with no pagination. If your query matches more than 500 entities, only the first 500 are returned — with no indication that results were truncated.
+
+Narrow your filters to stay under the limit. If you need the full register, use the [dataset export](/rpo/dataset-export) instead.
+
+## Common patterns
+
+<AccordionGroup>
+  <Accordion title="Look up an entity by IČO">
+    The fastest and most precise search. `identifier` is an exact match so the 3-character minimum doesn't apply.
+
+    ```bash
+    GET /search?identifier=31333565
+    ```
+  </Accordion>
+
+  <Accordion title="Search by name and city">
+    ```bash
+    GET /search?fullName=Acme&addressMunicipality=Bratislava
+    ```
+  </Accordion>
+
+  <Accordion title="Find active entities established in a year">
+    ```bash
+    GET /search?establishmentAfter=2020-01-01&establishmentBefore=2020-12-31&onlyActive=true
+    ```
+  </Accordion>
+
+  <Accordion title="Find entities by director name">
+    Statutory body filters find all entities where a specific person holds a director or officer role.
+
+    ```bash
+    GET /search?statutoryBodyFamilyName=Novak&statutoryBodyGivenName=Jan
+    ```
+  </Accordion>
+
+  <Accordion title="Poll for recently updated records">
+    Use `dbModificationDateAfter` to detect changes since a known date — useful for keeping a local copy in sync.
+
+    ```bash
+    GET /search?dbModificationDateAfter=2025-07-01&onlyActive=true
+    ```
+
+    <Warning>Data refreshes nightly. Changes from the last 24 hours may not appear yet.</Warning>
+  </Accordion>
+</AccordionGroup>

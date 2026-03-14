@@ -1,0 +1,96 @@
+---
+title: Get accounting unit
+description: Returns the full record for a single accounting unit.
+openapi: ruz/openapi.json GET /api/uctovna-jednotka
+---
+
+You can get accounting unit ID by [listing accounting units](/ruz/api-reference/list-accounting-units).
+
+<Tip>Learn more about [how it works](/ruz/how-it-works) and understand the key concepts of the API.</Tip>
+
+---
+
+## Common patterns
+
+<AccordionGroup>
+  <Accordion title="Handle deleted and non-public records">
+    You can get three types of records, indicated by the `stav` value:
+    
+    | Type        | Field value    |
+    | ----------- | ---------------- |
+    | Normal      | —  |
+    | Deleted     | `"ZMAZANÉ"`      |
+    | Non-public  | `"Neverejná"`    |
+  
+
+    ```js Handling deleted and non-public records
+    // 1. Fetch the accounting unit by ID
+    const unit = await fetchUnit(id);
+
+    // 2. Handle deleted record
+    if (unit.stav === 'ZMAZANÉ') {
+      // Do something
+    } 
+    
+    // 3. Handle non-public record
+    else if (unit.stav === 'Neverejná') {
+      // Do something
+    } 
+    
+    // 4. Handle normal record
+    else {
+      // Do something
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Follow links to financial statements and annual reports">
+    - Use `idUctovnychZavierok` to fetch the entity's statements.
+    - Use `idVyrocnychSprav` to fetch the entity's annual reports.
+
+    ```js Fetch statements and annual reports from unit IDs
+    // 1. Fetch the accounting unit
+    const unit = await fetchUnit(336953);
+
+    // 2. Fetch the financial statements
+    const statements = await Promise.all(
+      (unit.idUctovnychZavierok ?? []).map(id => fetchStatement(id))
+    );
+
+    // 2. Fetch the annual reports
+    const annualReports = await Promise.all(
+      (unit.idVyrocnychSprav ?? []).map(id => fetchAnnualReport(id))
+    );
+    ```
+  </Accordion>
+
+  <Accordion title="Check if a unit is still active">
+    You can use the `datumZrusenia` field to check if a unit is still active. It is absent when the unit is still active and `null` fields are omitted from the response entirely.
+
+    ```js Check whether the unit is still active
+    // 1. Fetch the accounting unit
+    const unit = await fetchUnit(336953);
+
+    // 2. Check if the unit is still active
+    const isActive = unit.datumZrusenia == null;
+    ```
+  </Accordion>
+
+  <Accordion title="Resolve a classification code">
+    Codes like `pravnaForma`, `skNace`, and `druhVlastnictva` are returned as raw codes. Resolve them against the codebook endpoints.
+
+    ```js Resolve a classification code
+    // 1. Fetch the accounting unit
+    const unit = await fetchUnit(336953);
+
+    // 2. Fetch the legal forms
+    const legalForms = await fetchLegalForms();
+
+    // 3. Resolve the legal form
+    const label = legalForms.find(f => f.kod === unit.pravnaForma)?.nazov?.sk;
+
+    // 4. Log the legal form
+    console.log(label);
+    ```
+  </Accordion>
+</AccordionGroup>

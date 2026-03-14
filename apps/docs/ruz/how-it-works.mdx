@@ -1,0 +1,212 @@
+---
+title: How it works
+description: The core pattern behind every RÚZ integration.
+---
+
+---
+
+## The common pattern
+
+Every RÚZ integration follows the same **"drill-down"** pattern regardless of what you're trying to retrieve. Understanding it once means every endpoint in the API will feel familiar.
+
+You never get everything in one call. RÚZ is built around three steps and each step gets you closer to the data you need:
+
+```mermaid
+flowchart LR
+  A[List IDs] --> B[Fetch full record] --> C[Follow links deeper]
+```
+
+1. **List** — call an identifier list endpoint to get a page of IDs matching your criteria.
+2. **Fetch** — use an ID to get the full record for that entity.
+3. **Drill down** — the full record contains IDs of related entities. Follow them to go deeper.
+
+---
+
+## Entity hierarchy
+ 
+Four entity types make up the register. An **accounting unit** is always the starting point and financial statements and annual reports link from it. Financial reports then link further from those.
+ 
+```mermaid
+%%{init: {'flowchart': {'defaultRenderer': 'elk'}}}%%
+flowchart LR
+  UJ["Accounting unit"]
+  UZ["Financial statement"]
+  UV["Financial report"]
+  VS["Annual report"]
+ 
+  UJ -->|idUctovnychZavierok| UZ
+  UJ -->|idVyrocnychSprav| VS
+  UZ -->|idUctovnychVykazov| UV
+  VS -->|idUctovnychVykazov| UV
+```
+ 
+Each arrow is a field on the parent containing an array of child IDs. You call the child's detail endpoint with those IDs to go one level deeper.
+ 
+---
+ 
+## Practical examples
+
+The examples below demonstrate the drill-down pattern with real requests and responses. Each one shows a complete flow from listing IDs to retrieving the data you need.
+
+<AccordionGroup>
+  <Accordion title="Getting financial statements and reports">
+   This example demonstrates how you might drill down from an accounting unit all the way down to structured financial statements and reports.
+
+    <Steps>
+      <Step title="Find the accounting unit ID">
+        Call the accounting units list with an `ico` filter to find the entity.
+
+        ```bash List accounting units by IČO
+        curl "https://www.registeruz.sk/cruz-public/api/uctovne-jednotky?zmenene-od=2000-01-01&ico=00603481"
+        ```
+
+        ```json Response highlight={2}
+        {
+          "id": [336953],
+          "existujeDalsieId": false
+        }
+        ```
+      </Step>
+
+      <Step title="Fetch the accounting unit">
+        Use the ID to get the full record. The response contains `idUctovnychZavierok` — the IDs of all financial statements filed by this unit.
+
+        ```bash Get accounting unit by ID
+        curl "https://www.registeruz.sk/cruz-public/api/uctovna-jednotka?id=336953"
+        ```
+
+        ```json Response highlight={6}
+        {
+          "id": 336953,
+          "ico": "00603481",
+          "nazovUJ": "Hlavné mesto Slovenskej republiky Bratislava",
+          "datumZalozenia": "1991-01-01",
+          "idUctovnychZavierok": [340867, 497509, 1100864],
+          "idVyrocnychSprav": []
+        }
+        ```
+      </Step>
+
+      <Step title="Fetch a financial statement">
+        Pick a statement ID from `idUctovnychZavierok` and fetch its detail. The response contains `idUctovnychVykazov` — the IDs of the individual financial reports within this statement.
+
+        ```bash Get financial statement by ID
+        curl "https://www.registeruz.sk/cruz-public/api/uctovna-zavierka?id=340867"
+        ```
+
+        ```json Response highlight={7}
+        {
+          "id": 340867,
+          "idUJ": 336953,
+          "obdobieOd": "2009-01",
+          "obdobieDo": "2009-12",
+          "typ": "Riadna",
+          "idUctovnychVykazov": [686260, 680247]
+        }
+        ```
+      </Step>
+
+      <Step title="Fetch a financial report">
+        Pick a report ID from `idUctovnychVykazov` and fetch its detail. The response contains structured table data in `obsah.tabulky`, a cover page in `titulnaStrana`, and downloadable attachments in `prilohy`.
+
+        ```bash Get financial report by ID
+        curl "https://www.registeruz.sk/cruz-public/api/uctovny-vykaz?id=686260"
+        ```
+
+        ```json Response
+        {
+          "id": 686260,
+          "idUctovnejZavierky": 340867,
+          "idSablony": 98,
+          "obsah": {
+            "titulnaStrana": {
+              "ico": "00603481",
+              "obdobieOd": "2009-01",
+              "obdobieDo": "2009-12",
+              "nazovUctovnejJednotky": "Hlavné mesto Slovenskej republiky Bratislava"
+            },
+            "tabulky": [
+              { "nazov": { "sk": "Náklady" }, "data": ["4248919", "17058", "145116521"] },
+              { "nazov": { "sk": "Výnosy" }, "data": ["12222937", "425982", "130597430"] }
+            ]
+          },
+          "prilohy": [
+            { "id": 214469, "mimeType": "image/tiff", "velkostPrilohy": 203499 }
+          ]
+        }
+        ```
+
+        <Info>
+          Row labels for `tabulky` are defined by the report template at `idSablony`. Fetch it from [Get report template](/api-reference/get-report-template) to map row numbers to their Slovak labels.
+        </Info>
+      </Step>
+    </Steps>
+  </Accordion>
+
+  <Accordion title="Getting annual reports">
+    This example demonstrates how you might drill down from an accounting unit all the way down to annual reports.
+
+    <Steps>
+      <Step title="Fetch the accounting unit">
+        The accounting unit response contains `idVyrocnychSprav` — the IDs of all annual reports filed by this unit.
+
+        ```bash Get accounting unit by ID
+        curl "https://www.registeruz.sk/cruz-public/api/uctovna-jednotka?id=635004"
+        ```
+
+        ```json Response
+        {
+          "id": 635004,
+          "nazovUJ": "Continental Matador Rubber, s.r.o.",
+          "idVyrocnychSprav": [316853, 316854]
+        }
+        ```
+      </Step>
+
+      <Step title="Fetch an annual report">
+        Pick an ID from `idVyrocnychSprav` and fetch its detail. Download attachments at `/domain/financialreport/attachment/{id}`.
+
+        ```bash Get annual report by ID
+        curl "https://www.registeruz.sk/cruz-public/api/vyrocna-sprava?id=316853"
+        ```
+
+        ```json Response
+        {
+          "id": 316853,
+          "nazovUJ": "Continental Matador Rubber, s.r.o.",
+          "typ": "Individuálna výročná správa",
+          "obdobieOd": "2011-01",
+          "obdobieDo": "2011-12",
+          "prilohy": [
+            {
+              "id": 217769,
+              "mimeType": "image/tiff",
+              "meno": "POD201_4045546120_IR_2011_617_2013_538566.TIF",
+              "velkostPrilohy": 296519
+            }
+          ]
+        }
+        ```
+      </Step>
+    </Steps>
+  </Accordion>
+</AccordionGroup>
+
+---
+ 
+## Next steps
+ 
+<CardGroup cols={2}>
+  <Card title="Pagination & syncing" icon="arrows-rotate" href="/apis/ruz/pagination-and-syncing">
+    How to page through identifier lists and keep a local copy in sync.
+  </Card>
+  <Card title="Conventions" icon="book-open" href="/apis/ruz/conventions">
+    Null behavior, coded fields, dates, and deleted records.
+  </Card>
+  <Card title="Data models" icon="cube" href="/apis/ruz/data-models">
+    Full field reference for every entity type.
+  </Card>
+  <Card title="API Reference" icon="code" href="/apis/ruz/api-reference">
+    Every endpoint with parameters, responses, and examples.
+  </Card>
+</CardGroup>

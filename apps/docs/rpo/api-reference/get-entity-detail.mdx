@@ -1,0 +1,86 @@
+---
+title: Get entity detail
+description: Returns the full record for the entity with the given `id`.
+openapi: rpo/openapi.json GET /entity/{id}
+---
+
+## Parameters
+
+By default the response includes only current field values.
+
+| Parameter | When present |
+| --- | --- |
+| `showHistoricalData=true` | Includes past entries for all timed fields. |
+| `showOrganizationUnits=true` | Includes the entity's organisational units. |
+
+<Warning>
+  Only the literal string `true` is accepted — `1`, `yes`, and other truthy values silently evaluate to false.
+</Warning>
+
+## Working with timed fields
+
+Most array fields are time-scoped — the current value is always the entry with no `validTo`.
+
+```js
+// Current name
+const name = entity.fullNames.find(e => !e.validTo)?.value;
+
+// Current address
+const address = entity.addresses.find(a => !a.validTo);
+console.log(address?.formatedAddress);
+```
+
+## Common patterns
+
+<AccordionGroup>
+  <Accordion title="Fetch a basic entity record">
+    Returns current field values only.
+
+    ```bash
+    GET /entity/12345678
+    ```
+  </Accordion>
+
+  <Accordion title="Fetch with full history">
+    Includes all historical entries for timed fields — past names, addresses, legal forms, and more.
+
+    ```bash
+    GET /entity/12345678?showHistoricalData=true
+    ```
+  </Accordion>
+
+  <Accordion title="Fetch with organisational units">
+    ```bash
+    GET /entity/12345678?showOrganizationUnits=true
+    ```
+  </Accordion>
+
+  <Accordion title="Check if an entity is active">
+    `termination` is absent when the entity is still active — null fields are omitted from the response entirely.
+
+    ```js
+    const isActive = entity.termination == null;
+    ```
+  </Accordion>
+
+  <Accordion title="Get the current legal form">
+    Legal form is a `TimedCodeValueEntry` — find the current entry, then read the label from `.value.value`.
+
+    ```js
+    const form = entity.legalForms.find(f => !f.validTo);
+    console.log(form?.value.value); // "spoločnosť s ručením obmedzeným"
+    console.log(form?.value.code);  // "112"
+    ```
+  </Accordion>
+
+  <Accordion title="List current statutory bodies">
+    ```js
+    const current = entity.statutoryBodies.filter(b => !b.validTo);
+
+    current.forEach(b => {
+      const name = b.personName?.formatedName ?? b.fullName;
+      console.log(name);
+    });
+    ```
+  </Accordion>
+</AccordionGroup>

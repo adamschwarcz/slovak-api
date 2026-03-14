@@ -1,0 +1,55 @@
+---
+title: Get financial report
+description: Returns the full record for a single financial report.
+openapi: ruz/openapi.json GET /api/uctovny-vykaz
+---
+
+You can get financial report ID from the [financial statement](/ruz/api-reference/get-financial-statement).
+  
+<Tip>Learn more about [how it works](/ruz/how-it-works) and understand the key concepts of the API.</Tip>
+
+---
+
+## Common patterns
+
+<AccordionGroup>
+  <Accordion title="Reading table data">
+    The `obsah.tabulky` array contains the financial data. Each table has a `nazov` (name) and a `data` array of numeric strings. 
+    
+    The row labels aren't included in the report itself — they're defined by the template at `idSablony`. Fetch it from [Get report template](/api-reference/get-report-template) to map each row index to its Slovak label.
+
+    ```js Map table data to row labels using the template
+    // 1. Fetch the financial report and its template
+    const report = await fetchReport(686260);
+    const template = await fetchTemplate(report.idSablony);
+
+    // 2. Iterate tables and map each value to its row label
+    report.obsah.tabulky.forEach((table, i) => {
+      const templateTable = template.tabulky[i];
+      table.data.forEach((value, rowIndex) => {
+        const rowLabel = templateTable.riadky[rowIndex]?.text?.sk;
+        console.log(`${rowLabel}: ${value}`);
+      });
+    });
+    ```
+  </Accordion>
+
+  <Accordion title="Downloading attachments">
+    Financial reports can include attachments such as scanned documents and PDFs. These are listed in the `prilohy` array.
+
+    Download the file from the attachment URL: 
+    <span className="text-sm">`https://www.registeruz.sk/domain/financialreport/attachment/{id}`</span>
+
+    ```js Download an attachment from a financial report
+    // 1. Pick the first attachment from the report
+    const attachment = report.prilohy[0];
+
+    // 2. Download the file from the attachment URL
+    const file = await fetch(
+      `https://www.registeruz.sk/domain/financialreport/attachment/${attachment.id}`
+    );
+    ```
+
+    <Info>Some reports have `pristupnostDat: "Neverejné"` — non-public reports return metadata and structure but no attachment data.</Info>
+  </Accordion>
+</AccordionGroup>

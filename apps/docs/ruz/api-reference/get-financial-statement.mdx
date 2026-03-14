@@ -1,0 +1,41 @@
+---
+title: Get financial statement
+description: Returns the full record for a single financial statement.
+openapi: ruz/openapi.json GET /api/uctovna-zavierka
+---
+
+You can get financial statement ID from the [accounting unit](/ruz/api-reference/get-accounting-unit).
+  
+<Tip>Learn more about [how it works](/ruz/how-it-works) and understand the key concepts of the API.</Tip>
+
+---
+
+## Common patterns
+
+<AccordionGroup>
+  <Accordion title="Follow links to financial reports">
+    The response includes `idUctovnychVykazov`, which is an array of financial report IDs. You can fetch each one with [Get financial report](/api-reference/get-financial-report) to retrieve the full report (tables, cover page, attachments).
+
+    ```js Fetch financial reports from statement IDs
+    // 1. Fetch the financial statement
+    const statement = await fetchStatement(340867);
+
+    // 2. Fetch all financial reports linked to this statement
+    const reports = await Promise.all(
+      (statement.idUctovnychVykazov ?? []).map(id => fetchReport(id))
+    );
+    ```
+  </Accordion>
+  <Accordion title="Check the statement period and type">
+    Use `obdobieOd`, `obdobieDo`, and `typ` to identify which accounting period and statement type you're working with.
+
+    ```js Checking the statement period and type
+    // 1. Fetch the financial statement
+    const statement = await fetchStatement(340867);
+
+    // 2. Check the statement period and type
+    console.log(`${statement.obdobieOd} – ${statement.obdobieDo}`);
+    console.log(statement.typ);
+    ```
+  </Accordion>
+</AccordionGroup>

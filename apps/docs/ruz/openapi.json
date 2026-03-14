@@ -1,0 +1,954 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "RÚZ API",
+    "description": "Public REST API for Slovakia's Register of Financial Statements (Register účtovných závierok). Exposes accounting units, financial statements, financial reports, and annual reports in JSON. Data is updated throughout the day as records are published.",
+    "version": "2.5.0",
+    "license": {
+      "name": "Creative Commons Zero (CC0)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://www.registeruz.sk/cruz-public",
+      "description": "Production"
+    }
+  ],
+  "paths": {
+    "/api/uctovne-jednotky": {
+      "get": {
+        "summary": "List accounting units",
+        "description": "Returns a paginated list of accounting unit IDs changed on or after `zmenene-od`.",
+        "operationId": "listAccountingUnits",
+        "parameters": [
+          {
+            "name": "zmenene-od",
+            "in": "query",
+            "required": true,
+            "description": "Return IDs changed on or after this date. Use `2000-01-01` for a full sync. Accepts `YYYY-MM-DD` or `YYYY-MM-DDThh:mm:ssZ`.",
+            "schema": { "type": "string", "example": "2000-01-01" }
+          },
+          {
+            "name": "pokracovat-za-id",
+            "in": "query",
+            "description": "Pagination cursor. Pass the last `id` from the previous response to get the next page.",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "max-zaznamov",
+            "in": "query",
+            "description": "Maximum number of IDs to return. Default 1000, maximum 10000.",
+            "schema": { "type": "integer", "default": 1000, "maximum": 10000 }
+          },
+          {
+            "name": "ico",
+            "in": "query",
+            "description": "Filter by IČO — exact match.",
+            "schema": { "type": "string", "example": "00603481" }
+          },
+          {
+            "name": "dic",
+            "in": "query",
+            "description": "Filter by DIČ — exact match.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "pravna-forma",
+            "in": "query",
+            "description": "Filter by legal form code. See [List legal forms](/api-reference/list-legal-forms) for valid codes.",
+            "schema": { "type": "string", "example": "701" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of matching IDs returned successfully.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/IdListResponse" }
+              }
+            }
+          },
+          "400": { "description": "Missing or invalid `zmenene-od` parameter." }
+        }
+      }
+    },
+    "/api/uctovne-zavierky": {
+      "get": {
+        "summary": "List financial statements",
+        "description": "Returns a paginated list of financial statement IDs changed on or after `zmenene-od`.",
+        "operationId": "listFinancialStatements",
+        "parameters": [
+          { "$ref": "#/components/parameters/zmeneneOd" },
+          { "$ref": "#/components/parameters/pokracuvatZaId" },
+          { "$ref": "#/components/parameters/maxZaznamov" }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of matching IDs returned successfully.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/IdListResponse" }
+              }
+            }
+          },
+          "400": { "description": "Missing or invalid `zmenene-od` parameter." }
+        }
+      }
+    },
+    "/api/uctovne-vykazy": {
+      "get": {
+        "summary": "List financial reports",
+        "description": "Returns a paginated list of financial report IDs changed on or after `zmenene-od`.",
+        "operationId": "listFinancialReports",
+        "parameters": [
+          { "$ref": "#/components/parameters/zmeneneOd" },
+          { "$ref": "#/components/parameters/pokracuvatZaId" },
+          { "$ref": "#/components/parameters/maxZaznamov" }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of matching IDs returned successfully.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/IdListResponse" }
+              }
+            }
+          },
+          "400": { "description": "Missing or invalid `zmenene-od` parameter." }
+        }
+      }
+    },
+    "/api/vyrocne-spravy": {
+      "get": {
+        "summary": "List annual reports",
+        "description": "Returns a paginated list of annual report IDs changed on or after `zmenene-od`.",
+        "operationId": "listAnnualReports",
+        "parameters": [
+          { "$ref": "#/components/parameters/zmeneneOd" },
+          { "$ref": "#/components/parameters/pokracuvatZaId" },
+          { "$ref": "#/components/parameters/maxZaznamov" }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of matching IDs returned successfully.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/IdListResponse" }
+              }
+            }
+          },
+          "400": { "description": "Missing or invalid `zmenene-od` parameter." }
+        }
+      }
+    },
+    "/api/zostavajuce-id/uctovne-jednotky": {
+      "get": {
+        "summary": "Count accounting units",
+        "description": "Returns the number of remaining accounting unit IDs matching the given filters. Useful for progress tracking during a large sync — not required for pagination.",
+        "operationId": "countRemainingAccountingUnits",
+        "parameters": [
+          { "$ref": "#/components/parameters/zmeneneOd" },
+          { "$ref": "#/components/parameters/pokracuvatZaId" },
+          {
+            "name": "ico",
+            "in": "query",
+            "description": "Filter by IČO — exact match.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "pravna-forma",
+            "in": "query",
+            "description": "Filter by legal form code.",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Remaining count returned successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemainingCountResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/zostavajuce-id/uctovne-zavierky": {
+      "get": {
+        "summary": "Count financial statements",
+        "description": "Returns the number of remaining financial statement IDs matching the given filters. Useful for progress tracking — not required for pagination.",
+        "operationId": "countRemainingFinancialStatements",
+        "parameters": [
+          { "$ref": "#/components/parameters/zmeneneOd" },
+          { "$ref": "#/components/parameters/pokracuvatZaId" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Remaining count returned successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemainingCountResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/zostavajuce-id/uctovne-vykazy": {
+      "get": {
+        "summary": "Count financial reports",
+        "description": "Returns the number of remaining financial report IDs matching the given filters. Useful for progress tracking — not required for pagination.",
+        "operationId": "countRemainingFinancialReports",
+        "parameters": [
+          { "$ref": "#/components/parameters/zmeneneOd" },
+          { "$ref": "#/components/parameters/pokracuvatZaId" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Remaining count returned successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemainingCountResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/zostavajuce-id/vyrocne-spravy": {
+      "get": {
+        "summary": "Count annual reports",
+        "description": "Returns the number of remaining annual report IDs matching the given filters. Useful for progress tracking — not required for pagination.",
+        "operationId": "countRemainingAnnualReports",
+        "parameters": [
+          { "$ref": "#/components/parameters/zmeneneOd" },
+          { "$ref": "#/components/parameters/pokracuvatZaId" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Remaining count returned successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemainingCountResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/uctovna-jednotka": {
+      "get": {
+        "summary": "Get accounting unit",
+        "description": "Returns the full record for a single accounting unit, including links to its financial statements and annual reports.\n\nSee [Data models](/apis/ruz/data-models) for how accounting units relate to statements and reports.",
+        "operationId": "getAccountingUnit",
+        "parameters": [{ "$ref": "#/components/parameters/id" }],
+        "responses": {
+          "200": {
+            "description": "Accounting unit returned successfully.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AccountingUnit" }
+              }
+            }
+          },
+          "404": {
+            "description": "No accounting unit found with the given `id`."
+          }
+        }
+      }
+    },
+    "/api/uctovna-zavierka": {
+      "get": {
+        "summary": "Get financial statement",
+        "description": "Returns the full record for a single financial statement, including links to its individual financial reports.\n\nObtain statement IDs from `idUctovnychZavierok` on an [accounting unit](/api-reference/get-accounting-unit).",
+        "operationId": "getFinancialStatement",
+        "parameters": [{ "$ref": "#/components/parameters/id" }],
+        "responses": {
+          "200": {
+            "description": "Financial statement returned successfully.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/FinancialStatement" }
+              }
+            }
+          },
+          "404": {
+            "description": "No financial statement found with the given `id`."
+          }
+        }
+      }
+    },
+    "/api/uctovny-vykaz": {
+      "get": {
+        "summary": "Get financial report",
+        "description": "Returns the full record for a single financial report, including structured table data (`tabulky`), a cover page (`titulnaStrana`), and downloadable attachments (`prilohy`).\n\nAttachments are downloaded separately at `/domain/financialreport/attachment/{id}`. A PDF render is available at `/domain/financialreport/pdf/{id}`.",
+        "operationId": "getFinancialReport",
+        "parameters": [{ "$ref": "#/components/parameters/id" }],
+        "responses": {
+          "200": {
+            "description": "Financial report returned successfully.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/FinancialReport" }
+              }
+            }
+          },
+          "404": {
+            "description": "No financial report found with the given `id`."
+          }
+        }
+      }
+    },
+    "/api/vyrocna-sprava": {
+      "get": {
+        "summary": "Get annual report",
+        "description": "Returns the full record for a single annual report, including attachments and links to associated financial reports.\n\nObtain annual report IDs from `idVyrocnychSprav` on an [accounting unit](/api-reference/get-accounting-unit).",
+        "operationId": "getAnnualReport",
+        "parameters": [{ "$ref": "#/components/parameters/id" }],
+        "responses": {
+          "200": {
+            "description": "Annual report returned successfully.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AnnualReport" }
+              }
+            }
+          },
+          "404": {
+            "description": "No annual report found with the given `id`."
+          }
+        }
+      }
+    },
+    "/api/sablona": {
+      "get": {
+        "summary": "Get report template",
+        "description": "Returns the full definition of a single financial report template, including table structure, column headers, and row labels.\n\nTemplates define the row structure of `tabulky` in a financial report. Use `idSablony` from a financial report to look up the matching template.",
+        "operationId": "getReportTemplate",
+        "parameters": [{ "$ref": "#/components/parameters/id" }],
+        "responses": {
+          "200": {
+            "description": "Template returned successfully.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReportTemplate" }
+              }
+            }
+          },
+          "404": { "description": "No template found with the given `id`." }
+        }
+      }
+    },
+    "/api/sablony": {
+      "get": {
+        "summary": "List report templates",
+        "description": "Returns all financial report templates as a single list. No parameters required. Templates are never deleted.",
+        "operationId": "listReportTemplates",
+        "responses": {
+          "200": {
+            "description": "All templates returned successfully.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReportTemplateList" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pravne-formy": {
+      "get": {
+        "summary": "List legal forms",
+        "description": "Returns all legal form codes and labels from ŠÚSR codelist `0056/FORMA`. No parameters required.\n\nUse codes to resolve the `pravnaForma` field on accounting units.",
+        "operationId": "listLegalForms",
+        "responses": {
+          "200": {
+            "description": "Legal forms returned successfully.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ClassificationList" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sk-nace": {
+      "get": {
+        "summary": "List SK NACE codes",
+        "description": "Returns all SK NACE economic activity codes and labels from ŠÚSR codelist `5205/SKNACE5`. No parameters required.\n\nUse codes to resolve the `skNace` field on accounting units.",
+        "operationId": "listSkNace",
+        "responses": {
+          "200": {
+            "description": "SK NACE codes returned successfully.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ClassificationList" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/druhy-vlastnictva": {
+      "get": {
+        "summary": "List ownership types",
+        "description": "Returns all ownership type codes and labels from ŠÚSR codelist `0036/DRVLST`. No parameters required.\n\nUse codes to resolve the `druhVlastnictva` field on accounting units.",
+        "operationId": "listOwnershipTypes",
+        "responses": {
+          "200": {
+            "description": "Ownership types returned successfully.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ClassificationList" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/velkosti-organizacie": {
+      "get": {
+        "summary": "List organisation sizes",
+        "description": "Returns all organisation size codes and labels from ŠÚSR codelist `0073/KATP97`. No parameters required.\n\nUse codes to resolve the `velkostOrganizacie` field on accounting units.",
+        "operationId": "listOrganisationSizes",
+        "responses": {
+          "200": {
+            "description": "Organisation sizes returned successfully.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ClassificationList" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/kraje": {
+      "get": {
+        "summary": "List regions",
+        "description": "Returns all region codes and labels from ŠÚSR codelist `0023/RSUJ3`. No parameters required.\n\nUse codes to resolve the `kraj` field on accounting units.",
+        "operationId": "listRegions",
+        "responses": {
+          "200": {
+            "description": "Regions returned successfully.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LocationList" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/okresy": {
+      "get": {
+        "summary": "List districts",
+        "description": "Returns all district codes and labels from ŠÚSR codelist `0024/LSUJ1`. No parameters required.\n\nUse codes to resolve the `okres` field on accounting units.",
+        "operationId": "listDistricts",
+        "responses": {
+          "200": {
+            "description": "Districts returned successfully.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LocationList" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sidla": {
+      "get": {
+        "summary": "List municipalities",
+        "description": "Returns all municipality codes and labels from ŠÚSR codelist `0025/LSUJ2`. No parameters required.\n\nUse codes to resolve the `sidlo` field on accounting units.",
+        "operationId": "listMunicipalities",
+        "responses": {
+          "200": {
+            "description": "Municipalities returned successfully.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LocationList" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "id": {
+        "name": "id",
+        "in": "query",
+        "required": true,
+        "description": "Entity identifier — obtained from an identifier list endpoint.",
+        "schema": { "type": "integer" }
+      },
+      "zmeneneOd": {
+        "name": "zmenene-od",
+        "in": "query",
+        "required": true,
+        "description": "Return IDs changed on or after this date. Accepts `YYYY-MM-DD` or `YYYY-MM-DDThh:mm:ssZ`.",
+        "schema": { "type": "string", "example": "2000-01-01" }
+      },
+      "pokracuvatZaId": {
+        "name": "pokracovat-za-id",
+        "in": "query",
+        "description": "Pagination cursor. Pass the last `id` from the previous response.",
+        "schema": { "type": "integer" }
+      },
+      "maxZaznamov": {
+        "name": "max-zaznamov",
+        "in": "query",
+        "description": "Maximum number of IDs to return. Default 1000, maximum 10000.",
+        "schema": { "type": "integer", "default": 1000, "maximum": 10000 }
+      }
+    },
+    "schemas": {
+      "IdListResponse": {
+        "type": "object",
+        "description": "Paginated list of entity IDs.",
+        "properties": {
+          "id": {
+            "type": "array",
+            "description": "Array of entity IDs. Empty array if no results match.",
+            "items": { "type": "integer" }
+          },
+          "existujeDalsieId": {
+            "type": "boolean",
+            "description": "When `true`, more IDs exist. Fetch the next page by passing the last ID in this response as `pokracovat-za-id`."
+          }
+        }
+      },
+      "RemainingCountResponse": {
+        "type": "object",
+        "description": "Count of remaining IDs matching the given filters.",
+        "properties": {
+          "pocetZostavajucichId": {
+            "type": "integer",
+            "description": "Number of remaining IDs."
+          }
+        }
+      },
+      "LocalizedText": {
+        "type": "object",
+        "description": "A text value with localized variants.",
+        "properties": {
+          "sk": { "type": "string", "description": "Slovak label." },
+          "en": { "type": "string", "description": "English label." }
+        }
+      },
+      "AccountingUnit": {
+        "type": "object",
+        "description": "An accounting unit (účtovná jednotka) — the root entity in RÚZ. Links to financial statements via `idUctovnychZavierok` and annual reports via `idVyrocnychSprav`.",
+        "properties": {
+          "id": { "type": "integer", "description": "Unique identifier." },
+          "ico": {
+            "type": "string",
+            "description": "IČO — company registration number (8 characters)."
+          },
+          "dic": {
+            "type": "string",
+            "description": "DIČ — tax identification number (10 characters)."
+          },
+          "sid": {
+            "type": "string",
+            "description": "SID — statistical identifier (max 5 characters)."
+          },
+          "nazovUJ": { "type": "string", "description": "Registered name." },
+          "ulica": { "type": "string", "description": "Street address." },
+          "mesto": { "type": "string", "description": "City." },
+          "psc": { "type": "string", "description": "Postal code." },
+          "datumZalozenia": {
+            "type": "string",
+            "description": "Date established (`YYYY-MM-DD`)."
+          },
+          "datumZrusenia": {
+            "type": "string",
+            "description": "Date dissolved (`YYYY-MM-DD`). Absent if still active."
+          },
+          "pravnaForma": {
+            "type": "string",
+            "description": "Legal form code. Resolve with [List legal forms](/api-reference/list-legal-forms)."
+          },
+          "skNace": {
+            "type": "string",
+            "description": "SK NACE economic activity code. Resolve with [List SK NACE codes](/api-reference/list-sk-nace-codes)."
+          },
+          "velkostOrganizacie": {
+            "type": "string",
+            "description": "Organisation size code. Resolve with [List organisation sizes](/api-reference/list-organisation-sizes)."
+          },
+          "druhVlastnictva": {
+            "type": "string",
+            "description": "Ownership type code. Resolve with [List ownership types](/api-reference/list-ownership-types)."
+          },
+          "kraj": {
+            "type": "string",
+            "description": "Region code. Resolve with [List regions](/api-reference/list-regions)."
+          },
+          "okres": {
+            "type": "string",
+            "description": "District code. Resolve with [List districts](/api-reference/list-districts)."
+          },
+          "sidlo": {
+            "type": "string",
+            "description": "Municipality code. Resolve with [List municipalities](/api-reference/list-municipalities)."
+          },
+          "konsolidovana": {
+            "type": "boolean",
+            "description": "Whether this unit has a consolidated financial statement."
+          },
+          "idUctovnychZavierok": {
+            "type": "array",
+            "items": { "type": "integer" },
+            "description": "IDs of linked financial statements."
+          },
+          "idVyrocnychSprav": {
+            "type": "array",
+            "items": { "type": "integer" },
+            "description": "IDs of linked annual reports."
+          },
+          "zdrojDat": { "type": "string", "description": "Data source code." },
+          "datumPoslednejUpravy": {
+            "type": "string",
+            "description": "Date last modified (`YYYY-MM-DD`). Used for `zmenene-od` filtering."
+          },
+          "stav": {
+            "type": "string",
+            "description": "Present only for deleted or non-public records. `ZMAZANÉ` for deleted, `Neverejná` for non-public."
+          }
+        }
+      },
+      "FinancialStatement": {
+        "type": "object",
+        "description": "A financial statement (účtovná závierka) belonging to an accounting unit. Links to individual financial reports via `idUctovnychVykazov`.",
+        "properties": {
+          "id": { "type": "integer", "description": "Unique identifier." },
+          "idUJ": {
+            "type": "integer",
+            "description": "ID of the parent accounting unit."
+          },
+          "obdobieOd": {
+            "type": "string",
+            "description": "Period start (`YYYY-MM`)."
+          },
+          "obdobieDo": {
+            "type": "string",
+            "description": "Period end (`YYYY-MM`)."
+          },
+          "typ": {
+            "type": "string",
+            "enum": ["Riadna", "Mimoriadna", "Priebežná", "Kombinovaná"],
+            "description": "Statement type."
+          },
+          "konsolidovana": {
+            "type": "boolean",
+            "description": "Whether this is a consolidated statement."
+          },
+          "konsolidovanaZavierkaUstrednejStatnejSpravy": {
+            "type": "boolean",
+            "description": "Consolidated statement of central government."
+          },
+          "suhrnnaUctovnaZavierkaVerejnejSpravy": {
+            "type": "boolean",
+            "description": "Summary statement of the public sector."
+          },
+          "datumPodania": {
+            "type": "string",
+            "description": "Date filed (`YYYY-MM-DD`)."
+          },
+          "datumZostavenia": {
+            "type": "string",
+            "description": "Date prepared (`YYYY-MM-DD`)."
+          },
+          "datumSchvalenia": {
+            "type": "string",
+            "description": "Date approved (`YYYY-MM-DD`)."
+          },
+          "datumZostaveniaK": {
+            "type": "string",
+            "description": "Balance sheet date (`YYYY-MM-DD`)."
+          },
+          "datumPrilozeniaSpravyAuditora": {
+            "type": "string",
+            "description": "Date auditor's report was attached (`YYYY-MM-DD`)."
+          },
+          "nazovFondu": {
+            "type": "string",
+            "description": "Fund name — present only for fund statements."
+          },
+          "leiKod": {
+            "type": "string",
+            "description": "LEI code (20 characters)."
+          },
+          "idUctovnychVykazov": {
+            "type": "array",
+            "items": { "type": "integer" },
+            "description": "IDs of linked financial reports."
+          },
+          "zdrojDat": { "type": "string", "description": "Data source code." },
+          "datumPoslednejUpravy": {
+            "type": "string",
+            "description": "Date last modified (`YYYY-MM-DD`)."
+          }
+        }
+      },
+      "FinancialReport": {
+        "type": "object",
+        "description": "A financial report (účtovný výkaz) containing structured table data, a cover page, and downloadable attachments. The row structure of `tabulky` is defined by the template at `idSablony`.",
+        "properties": {
+          "id": { "type": "integer", "description": "Unique identifier." },
+          "idUctovnejZavierky": {
+            "type": "integer",
+            "description": "ID of the parent financial statement, if applicable."
+          },
+          "idVyrocnejSpravy": {
+            "type": "integer",
+            "description": "ID of the parent annual report, if applicable."
+          },
+          "idSablony": {
+            "type": "integer",
+            "description": "ID of the report template defining the table row structure. Fetch with [Get report template](/api-reference/get-report-template)."
+          },
+          "mena": {
+            "type": "string",
+            "description": "Currency unit of table values (e.g. whole euros, thousands)."
+          },
+          "kodDanovehoUradu": {
+            "type": "string",
+            "description": "Tax office code."
+          },
+          "pristupnostDat": {
+            "type": "string",
+            "enum": ["Verejné", "Verejné prílohy", "Neverejné"],
+            "description": "Data accessibility. `Neverejné` reports return metadata and structure only — no attachment data."
+          },
+          "obsah": {
+            "type": "object",
+            "description": "Report content.",
+            "properties": {
+              "titulnaStrana": {
+                "type": "object",
+                "description": "Cover page with entity identification, period, and classification codes."
+              },
+              "tabulky": {
+                "type": "array",
+                "description": "Structured table data. Each entry has a `nazov` (localized name) and `data` (array of numeric string values). Row structure is defined by the template at `idSablony`.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "nazov": { "$ref": "#/components/schemas/LocalizedText" },
+                    "data": { "type": "array", "items": { "type": "string" } }
+                  }
+                }
+              }
+            }
+          },
+          "prilohy": {
+            "type": "array",
+            "description": "Downloadable attachments. Fetch each file at `/domain/financialreport/attachment/{id}`. Use `digest` to verify integrity.",
+            "items": { "$ref": "#/components/schemas/Attachment" }
+          },
+          "zdrojDat": { "type": "string", "description": "Data source code." },
+          "datumPoslednejUpravy": {
+            "type": "string",
+            "description": "Date last modified (`YYYY-MM-DD`)."
+          }
+        }
+      },
+      "AnnualReport": {
+        "type": "object",
+        "description": "An annual report (výročná správa) belonging to an accounting unit.",
+        "properties": {
+          "id": { "type": "integer", "description": "Unique identifier." },
+          "idUJ": {
+            "type": "integer",
+            "description": "ID of the parent accounting unit."
+          },
+          "nazovUJ": {
+            "type": "string",
+            "description": "Name of the accounting unit at time of filing."
+          },
+          "typ": {
+            "type": "string",
+            "enum": [
+              "Ročná finančná správa",
+              "Individuálna výročná správa",
+              "Konsolidovaná výročná správa",
+              "Súhrnná výročná správa SR"
+            ],
+            "description": "Report type."
+          },
+          "obdobieOd": {
+            "type": "string",
+            "description": "Period start (`YYYY-MM`)."
+          },
+          "obdobieDo": {
+            "type": "string",
+            "description": "Period end (`YYYY-MM`)."
+          },
+          "datumPodania": {
+            "type": "string",
+            "description": "Date filed (`YYYY-MM-DD`)."
+          },
+          "datumZostaveniaK": {
+            "type": "string",
+            "description": "Balance sheet date (`YYYY-MM-DD`)."
+          },
+          "nazovFondu": {
+            "type": "string",
+            "description": "Fund name — present only for fund reports."
+          },
+          "leiKod": {
+            "type": "string",
+            "description": "LEI code (20 characters)."
+          },
+          "pristupnostDat": {
+            "type": "string",
+            "enum": ["Verejné", "Neverejné"],
+            "description": "Data accessibility."
+          },
+          "idUctovnychVykazov": {
+            "type": "array",
+            "items": { "type": "integer" },
+            "description": "IDs of linked financial reports."
+          },
+          "prilohy": {
+            "type": "array",
+            "description": "Downloadable attachments. Fetch each file at `/domain/financialreport/attachment/{id}`.",
+            "items": { "$ref": "#/components/schemas/Attachment" }
+          },
+          "zdrojDat": { "type": "string", "description": "Data source code." },
+          "datumPoslednejUpravy": {
+            "type": "string",
+            "description": "Date last modified (`YYYY-MM-DD`)."
+          }
+        }
+      },
+      "Attachment": {
+        "type": "object",
+        "description": "A downloadable file attachment. Fetch at `/domain/financialreport/attachment/{id}`.",
+        "properties": {
+          "id": { "type": "integer", "description": "Attachment identifier." },
+          "meno": { "type": "string", "description": "Filename." },
+          "mimeType": {
+            "type": "string",
+            "description": "MIME type (e.g. `image/tiff`, `application/pdf`)."
+          },
+          "velkostPrilohy": {
+            "type": "integer",
+            "description": "File size in bytes."
+          },
+          "pocetStran": {
+            "type": "integer",
+            "description": "Number of pages."
+          },
+          "digest": {
+            "type": "string",
+            "description": "SHA-256 hash for integrity verification."
+          },
+          "jazyk": {
+            "type": "string",
+            "description": "Language code of the attachment."
+          }
+        }
+      },
+      "ReportTemplate": {
+        "type": "object",
+        "description": "Defines the row structure of a financial report's `tabulky`. Use `idSablony` from a financial report to find the matching template. Templates are never deleted.",
+        "properties": {
+          "id": { "type": "integer", "description": "Unique identifier." },
+          "nazov": { "type": "string", "description": "Template name." },
+          "nariadenieMF": {
+            "type": "string",
+            "description": "Ministry of Finance regulation reference."
+          },
+          "platneOd": {
+            "type": "string",
+            "description": "Valid from (`YYYY-MM-DD`)."
+          },
+          "platneDo": {
+            "type": "string",
+            "description": "Valid to (`YYYY-MM-DD`). Absent if still in use."
+          },
+          "tabulky": {
+            "type": "array",
+            "description": "Table definitions.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "nazov": { "$ref": "#/components/schemas/LocalizedText" },
+                "hlavicka": {
+                  "type": "array",
+                  "description": "Column headers with position and dimensions."
+                },
+                "riadky": {
+                  "type": "array",
+                  "description": "Row definitions with labels and row numbers."
+                }
+              }
+            }
+          }
+        }
+      },
+      "ReportTemplateList": {
+        "type": "object",
+        "properties": {
+          "sablony": {
+            "type": "array",
+            "description": "All report templates.",
+            "items": { "$ref": "#/components/schemas/ReportTemplate" }
+          }
+        }
+      },
+      "ClassificationItem": {
+        "type": "object",
+        "properties": {
+          "kod": { "type": "string", "description": "Classification code." },
+          "nazov": { "$ref": "#/components/schemas/LocalizedText" }
+        }
+      },
+      "ClassificationList": {
+        "type": "object",
+        "properties": {
+          "klasifikacie": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ClassificationItem" }
+          }
+        }
+      },
+      "LocationItem": {
+        "type": "object",
+        "properties": {
+          "kod": { "type": "string", "description": "Location code." },
+          "nazov": { "$ref": "#/components/schemas/LocalizedText" },
+          "nadradenaLokacia": {
+            "type": "string",
+            "description": "Parent location code — present for districts and municipalities."
+          }
+        }
+      },
+      "LocationList": {
+        "type": "object",
+        "properties": {
+          "lokacie": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/LocationItem" }
+          }
+        }
+      }
+    }
+  }
+}
