@@ -1,13 +1,13 @@
 ---
 title: Pagination
-description: Page through list results from RÚZ [identifier list](/ruz/api-reference/identifier-lists/list-accounting-units) endpoints.
+description: Page through list results from RÚZ identifier list endpoints.
 ---
 
 ---
 
 ## List page IDs
 
-All [identifier list](/ruz/api-reference/identifier-lists/list-accounting-units) endpoints return **paged lists of IDs** rather than full records. The response includes the IDs for the current page and a flag that tells you whether more results exist.
+All [Identifier list](/ruz/api-reference/identifier-lists/list-accounting-units) endpoints return **paged lists of IDs** rather than full records. The response includes the IDs for the current page and a flag that tells you whether more results exist.
 
 ```json Example response
 {
@@ -74,4 +74,4 @@ curl "https://www.registeruz.sk/cruz-public/api/zostavajuce-id/uctovne-jednotky?
 }
 ```
 
-<Tip>This is not required for pagination but often used to display progress bars, build logs, or decide whether to continue a sync. For more information, see the [remaining counts](/ruz/api-reference/remaining-counts/count-accounting-units) endpoints.</Tip>
+<Tip>This is not required for pagination but often used to display progress bars, build logs, or decide whether to continue a sync. For more information, see [Remaining counts](/ruz/api-reference/remaining-counts/count-accounting-units).</Tip>
