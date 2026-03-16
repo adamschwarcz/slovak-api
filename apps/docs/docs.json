@@ -96,6 +96,7 @@
               }
             ]
           },
+          "ruz/data-models",
           "ruz/codelists"
         ]
       }

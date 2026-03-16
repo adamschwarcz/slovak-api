@@ -3,6 +3,8 @@ title: Data access
 description: The common pattern used navigate from accounting units to financial data.
 ---
 
+import TypeHierarchy from '/snippets/type-hierarchy.mdx';
+
 ---
 
 ## Understand the pattern
@@ -24,23 +26,9 @@ flowchart LR
 
 ## Understand the hierarchy
 
-Four entity types make up the register. An [accounting unit](/ruz/api-reference/entity-details/get-accounting-unit) is always the starting point. Financial statements and annual reports link from it, and financial reports link from those.
+<TypeHierarchy />
 
-```mermaid
-%%{init: {'flowchart': {'defaultRenderer': 'elk'}}}%%
-flowchart LR
-  UJ["Accounting unit"]
-  UZ["Financial statement"]
-  UV["Financial report"]
-  VS["Annual report"]
-
-  UJ -->|idUctovnychZavierok| UZ
-  UJ -->|idVyrocnychSprav| VS
-  UZ -->|idUctovnychVykazov| UV
-  VS -->|idUctovnychVykazov| UV
-```
-
-Each arrow is a field on the parent containing an array of child IDs. You call the child's detail endpoint with those IDs to go one level deeper.
+To learn more about each entity type, see [data models](/ruz/data-models).
 
 ---
 
@@ -137,7 +125,7 @@ The examples below demonstrate the drill-down pattern with real requests and res
         ```
 
         <Info>
-          Row labels for `tabulky` are defined by the report template at `idSablony`. Fetch it from [Get report template](/api-reference/get-report-template) to map row numbers to their Slovak labels.
+          Row labels for `tabulky` are defined by the report template at `idSablony`. Fetch it from [Get report template](/ruz/api-reference/templates/get-report-template) to map row numbers to their Slovak labels.
         </Info>
       </Step>
     </Steps>
@@ -197,10 +185,10 @@ The examples below demonstrate the drill-down pattern with real requests and res
 ## Next steps
 
 <CardGroup cols={2}>
-  <Card title="Pagination" icon="arrows-rotate" href="/ruz/pagination">
+  <Card title="Pagination" icon="arrows-rotate" href="/ruz/how-it-works/pagination">
     How to page through identifier list results.
   </Card>
-  <Card title="Syncing data" icon="arrows-rotate" href="/ruz/syncing-data">
+  <Card title="Syncing data" icon="arrows-rotate" href="/ruz/how-it-works/local-copy">
     How to fetch only recently updated records and keep a local copy in sync.
   </Card>
   <Card title="Codelists" icon="book-open" href="/ruz/codelists">

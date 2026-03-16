@@ -116,7 +116,7 @@ flowchart LR
 
 - All dates are `YYYY-MM-DD`. Report periods use `YYYY-MM`.
 - Fields with no value are omitted — a missing key means no value.
-- Categorical values are returned as codes. Resolve them with the [codelist endpoints](/apis/ruz/codelists).
+- Categorical values are returned as codes. Resolve them with the [codelist endpoints](/ruz/codelists).
 - The current API version is returned in the `X-API-Version` response header.
 - Invalid or missing parameters return `400`. An unknown `id` returns `404`.
 ---
@@ -124,19 +124,19 @@ flowchart LR
 ## Next steps
 
 <CardGroup cols={2}>
-  <Card title="Identifier lists" icon="list" href="/apis/ruz/identifier-lists">
+  <Card title="Identifier lists" icon="list" href="/ruz/api-reference/identifier-lists/list-accounting-units">
     All list endpoints, parameters, and pagination for each entity type.
   </Card>
 
-  <Card title="Entity details" icon="file-lines" href="/apis/ruz/entity-details">
+  <Card title="Entity details" icon="file-lines" href="/ruz/api-reference/entity-details/get-accounting-unit">
     Full field reference for accounting units, statements, reports, and annual reports.
   </Card>
 
-  <Card title="Data models" icon="cube" href="/apis/ruz/data-models">
+  <Card title="Data models" icon="cube" href="/ruz/data-models">
     How units, statements, reports, and annual reports relate to each other.
   </Card>
 
-  <Card title="Codelists" icon="book" href="/apis/ruz/codelists">
+  <Card title="Codelists" icon="book" href="/ruz/codelists">
     Legal forms, NACE, ownership types, regions, districts, and municipalities.
   </Card>
 </CardGroup>

@@ -4,9 +4,9 @@ description: Returns the full record for a single financial report.
 openapi: ruz/openapi.json GET /api/uctovny-vykaz
 ---
 
-You can get financial report ID from the [financial statement](/ruz/api-reference/get-financial-statement).
-  
-<Tip>Learn more about [how it works](/ruz/how-it-works) and understand the key concepts of the API.</Tip>
+You can get financial report ID from the [financial statement](/ruz/api-reference/entity-details/get-financial-statement).
+
+<Tip>Learn more about [data access](/ruz/how-it-works/data-access) pattern used across the RÚZ API.</Tip>
 
 ---
 
@@ -16,7 +16,7 @@ You can get financial report ID from the [financial statement](/ruz/api-referenc
   <Accordion title="Reading table data">
     The `obsah.tabulky` array contains the financial data. Each table has a `nazov` (name) and a `data` array of numeric strings. 
     
-    The row labels aren't included in the report itself — they're defined by the template at `idSablony`. Fetch it from [Get report template](/api-reference/get-report-template) to map each row index to its Slovak label.
+    The row labels aren't included in the report itself — they're defined by the template at `idSablony`. Fetch it from [Get report template](/ruz/api-reference/templates/get-report-template) to map each row index to its Slovak label.
 
     ```js Map table data to row labels using the template
     // 1. Fetch the financial report and its template

@@ -1,0 +1,26 @@
+Four main entity types make up the register. An [accounting unit](/ruz/api-reference/entity-details/get-accounting-unit) is always the starting point. Financial statements and annual reports link from it, and financial reports link from those.
+
+```mermaid
+%%{init: {'flowchart': {'nodeSpacing': 50, 'rankSpacing': 40}}}%%
+flowchart LR
+  UJ["Accounting unit"]
+  UZ["Financial statement"]
+  VS["Annual report"]
+  UV["Financial report"]
+  SAB["Template"]
+  PRIL["Attachment"]
+
+  UJ -->|idUctovnychZavierok| UZ
+  UJ -->|idVyrocnychSprav| VS
+  UZ -->|idUctovnychVykazov| UV
+  VS -->|idUctovnychVykazov| UV
+  UV -.->|idSablony| SAB
+  UV -.- PRIL
+  VS -.- PRIL
+```
+
+Each arrow is a field on the parent containing an array of child IDs. You call the child's detail endpoint with those IDs to go one level deeper. Dotted lines indicate supporting objects that belong to a parent but are not navigated to via a separate endpoint.
+
+<Info>
+  A financial report can belong to both a financial statement and an annual report simultaneously.
+</Info>

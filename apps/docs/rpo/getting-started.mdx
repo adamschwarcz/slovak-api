@@ -17,10 +17,10 @@ Use RPO when you need to:
 
 - look up an entity by **IČO**
 - verify that an organization exists
-- Get entity details such as names, addresses, legal form, status and activities
+- get entity details such as names, addresses, legal form, status and activities
 - build a company lookup or enrichment flow
 
-<Tip>If you need all records from the RPO dataset at once — for example, to seed your own database — use the [dataset export](/apis/rpo/export) instead of calling the API record by record.</Tip>
+<Tip>If you need all records from the RPO dataset at once — for example, to seed your own database — use the [dataset export](/rpo/how-it-works/local-copy) instead of calling the API record by record.</Tip>
 
 ---
 
@@ -30,8 +30,8 @@ RPO has two types of endpoints:
 
 | Type               | What it does                                                                 |
 | ------------------ | ---------------------------------------------------------------------------- |
-| **[Search](/apis/rpo/search)**         | Returns entities matching your filters (IČO, name, address, dates, etc.).    |
-| **[Entity detail](/apis/rpo/entity-detail)**  | Returns the full record for one entity by `id`.                              |
+| **[Search](/rpo/api-reference/search-entities)**         | Returns entities matching your filters (IČO, name, address, dates, etc.).    |
+| **[Entity detail](/rpo/api-reference/get-entity-detail)**  | Returns the full record for one entity by `id`.                              |
 
 
 ## How to start
@@ -108,15 +108,15 @@ curl "https://api.statistics.sk/rpo/v1/entity/12345678"
 ## Resources
 
 <CardGroup cols={2}>
-  <Card title="Search API reference" icon="magnifying-glass" href="/api-reference/search">
+  <Card title="Search API reference" icon="magnifying-glass" href="/rpo/api-reference/search-entities">
     Detailed specification of the `/search` endpoint.
   </Card>
 
-  <Card title="Detail API reference" icon="list-tree" href="/api-reference/detail">
+  <Card title="Detail API reference" icon="list-tree" href="/rpo/api-reference/get-entity-detail">
     Detailed specification of the `/detail` endpoint.
   </Card>
 
-  <Card title="Dataset export" icon="database" href="/rpo/dataset-export">
+  <Card title="Dataset export" icon="database" href="/rpo/how-it-works/local-copy">
     Download the full register as compressed JSON.
   </Card>
 

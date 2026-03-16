@@ -4,9 +4,9 @@ description: Returns the full record for a single annual report.
 openapi: ruz/openapi.json GET /api/vyrocna-sprava
 ---
 
-You can get annual report ID from the [accounting unit](/ruz/api-reference/get-accounting-unit).
-  
-<Tip>Learn more about [how it works](/ruz/how-it-works) and understand the key concepts of the API.</Tip>
+You can get annual report ID from the [accounting unit](/ruz/api-reference/entity-details/get-accounting-unit).
+
+<Tip>Learn more about [data access](/ruz/how-it-works/data-access) pattern used across the RÚZ API.</Tip>
 
 ---
 
@@ -14,7 +14,7 @@ You can get annual report ID from the [accounting unit](/ruz/api-reference/get-a
 
 <AccordionGroup>
   <Accordion title="Follow links to financial reports">
-    The response includes `idUctovnychVykazov` which is an array of financial report IDs. You can fetch each one with [Get financial report](/api-reference/get-financial-report) to retrieve the full report (tables, cover page, attachments).
+    The response includes `idUctovnychVykazov` which is an array of financial report IDs. You can fetch each one with [Get financial report](/ruz/api-reference/entity-details/get-financial-report) to retrieve the full report (tables, cover page, attachments).
 
     ```js Fetch financial reports linked to this annual report
     // 1. Fetch the annual report

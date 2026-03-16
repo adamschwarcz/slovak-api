@@ -5,9 +5,9 @@ openapi: ruz/openapi.json GET /api/uctovne-jednotky
 ---
 
 - This endpoint returns **IDs only**. 
-- Use the returned IDs with [Get accounting unit](/ruz/api-reference/get-accounting-unit) to fetch full records.
-- To page through results, see [Pagination](/ruz/pagination).
-- To fetch only recently updated records, see [Syncing data](/ruz/syncing-data).
+- Use the returned IDs with [Get accounting unit](/ruz/api-reference/entity-details/get-accounting-unit) to fetch full records.
+- To page through results, see [Pagination](/ruz/how-it-works/pagination).
+- To fetch only recently updated records, see [Syncing data](/ruz/how-it-works/local-copy).
 
 --- 
 
@@ -23,7 +23,7 @@ GET /api/uctovne-jednotky?zmenene-od=2000-01-01&ico=00603481
   </Accordion>
 
   <Accordion title="Filter by legal form">
-    Use a legal form code from the [list legal forms](/api-reference/list-legal-forms) codelist.
+    Use a legal form code from the [list legal forms](/ruz/api-reference/codelists/list-legal-forms) codelist.
 
 ```bash
 GET /api/uctovne-jednotky?zmenene-od=2000-01-01&pravna-forma=701
