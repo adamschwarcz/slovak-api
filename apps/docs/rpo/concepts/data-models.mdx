@@ -9,8 +9,8 @@ description: Types, fields, and the conventions that apply across the entire API
 
 RPO responses are built around two concepts that explain almost everything:
 
-1. most fields are **timed** _(they carry a validity window)_.
-2. most categorical values are **code-linked** _(they reference a codelist entry)_.
+1. **Validity**: most fields are _timed_, which means they carry a validity window.
+2. **Codes**: most categorical values link to a codelist entry — see [Codelists](/rpo/concepts/codelists).
 
 <Tip>
   Internalize these two concepts before reading the individual type docs — they appear on nearly every field in the API.
@@ -65,7 +65,7 @@ flowchart TD
       Codelist entry key. Empty string if no matching entry exists.
     </ResponseField>
     <ResponseField name="codelistCode" type="string" required>
-      Identifies the codelist, e.g. `CL000056`. See [Codelists](/rpo/codelists).
+      Identifies the codelist, e.g. `CL000056`. See [Codelists](/rpo/concepts/codelists).
     </ResponseField>
   </Expandable>
 </ResponseField>

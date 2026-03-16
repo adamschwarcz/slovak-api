@@ -1,5 +1,5 @@
 ---
-title: Getting started
+title: Overview
 description: Use the RÚZ API to retrieve financial statements, reports, and annual reports for any Slovak accounting unit.
 ---
 
@@ -21,7 +21,7 @@ Use RÚZ when you need to:
 - verify financial filings or enrich company data with accounting information
 
 <Tip>
-  RÚZ contains financial data only. For general company information — legal form, registered address, statutory bodies, shareholders — use the [RPO API](/rpo/getting-started) instead.
+  RÚZ contains financial data only. For general company information — legal form, registered address, statutory bodies, shareholders — use the [RPO API](/rpo/getting-started/overview) instead.
 </Tip>
 
 ---
@@ -116,7 +116,7 @@ flowchart LR
 
 - All dates are `YYYY-MM-DD`. Report periods use `YYYY-MM`.
 - Fields with no value are omitted — a missing key means no value.
-- Categorical values are returned as codes. Resolve them with the [codelist endpoints](/ruz/codelists).
+- Categorical values are returned as codes. Resolve them with the [codelist endpoints](/ruz/concepts/codelists).
 - The current API version is returned in the `X-API-Version` response header.
 - Invalid or missing parameters return `400`. An unknown `id` returns `404`.
 ---
@@ -128,15 +128,15 @@ flowchart LR
     All list endpoints, parameters, and pagination for each entity type.
   </Card>
 
-  <Card title="Entity details" icon="file-lines" href="/ruz/api-reference/entity-details/get-accounting-unit">
+  <Card title="Entity details" icon="file-text" href="/ruz/api-reference/entity-details/get-accounting-unit">
     Full field reference for accounting units, statements, reports, and annual reports.
   </Card>
 
-  <Card title="Data models" icon="cube" href="/ruz/data-models">
+  <Card title="Data models" icon="layers" href="/ruz/concepts/data-models">
     How units, statements, reports, and annual reports relate to each other.
   </Card>
 
-  <Card title="Codelists" icon="book" href="/ruz/codelists">
+  <Card title="Codelists" icon="book-open" href="/ruz/concepts/codelists">
     Legal forms, NACE, ownership types, regions, districts, and municipalities.
   </Card>
 </CardGroup>

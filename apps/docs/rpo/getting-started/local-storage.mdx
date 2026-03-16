@@ -1,5 +1,5 @@
 ---
-title: "Local copy"
+title: "Local storage"
 description: "Build a local copy of the full RPO register and keep it up to date."
 ---
 
@@ -13,10 +13,10 @@ RPO supports local copies by downloading the full register as compressed JSON fi
 |----------|-------------|
 | Look up a single entity by IČO | REST API |
 | Fetch one entity on demand | REST API |
-| Build a full local copy | Local copy |
-| Process many entities at once | Local copy |
-| Build a search index or analytics pipeline | Local copy |
-| Keep your database in sync | Local copy |
+| Build a  local copy of the entire register | Local storage |
+| Process many entities at once | Local storage |
+| Build a search index or analytics pipeline | Local storage |
+| Keep your local copy of the register up to date | Local storage |
 
 ## Find the export files
 
@@ -124,15 +124,15 @@ Two fields present in the live API are not included in export files:
 ## See more
 
 <CardGroup cols={2}>
-  <Card title="Getting started" icon="rocket" href="/rpo/getting-started">
+  <Card title="Getting started" icon="rocket" href="/rpo/getting-started/overview">
     New to RPO? Start here before diving into the export.
   </Card>
 
-  <Card title="Data models" icon="cube" href="/rpo/data-models">
+  <Card title="Data models" icon="layers" href="/rpo/concepts/data-models">
     Types, fields, and the conventions that apply across the entire API.
   </Card>
 
-  <Card title="Search API reference" icon="magnifying-glass" href="/rpo/api-reference/search-entities">
+  <Card title="Search API reference" icon="search" href="/rpo/api-reference/search-entities">
     Detailed specification of the `/search` endpoint.
   </Card>
 

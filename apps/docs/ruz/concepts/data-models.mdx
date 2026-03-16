@@ -11,8 +11,8 @@ import TypeHierarchy from '/snippets/type-hierarchy.mdx';
 
 RÚZ responses are built around two concepts that explain almost everything:
 
-1. **Hierarchy**: everything links back to an accounting unit — see [Data access](/ruz/how-it-works/data-access).
-2. **Codes**: most categorical values use official classification codes — see [Codelists](/ruz/codelists).
+1. **Hierarchy**: everything links back to an accounting unit — see [Data access](/ruz/getting-started/data-access).
+2. **Codes**: most categorical values use official classification codes — see [Codelists](/ruz/concepts/codelists).
 
 ---
 
@@ -28,7 +28,7 @@ RÚZ responses are built around two concepts that explain almost everything:
   The cover page of a financial report, embedded in `UctovnyVykaz.obsah`. Captures entity identification details as they appeared at time of filing — these may differ from current values on `UctovnaJednotka`.
 
   <Tip>
-    Codelist-backed fields here use the same codes as on `UctovnaJednotka`. See [Codelists](/ruz/codelists).
+    Codelist-backed fields here use the same codes as on `UctovnaJednotka`. See [Codelists](/ruz/concepts/codelists).
   </Tip>
 
   <Expandable title="properties">
@@ -223,10 +223,10 @@ RÚZ responses are built around two concepts that explain almost everything:
       IDs of all associated annual reports.
     </ResponseField>
     <ResponseField name="zdrojDat" type="string">
-      Source system code. See [Data sources](/ruz/codelists#data-sources).
+      Source system code. See [Data sources](/ruz/concepts/codelists#data-sources).
     </ResponseField>
     <ResponseField name="datumPoslednejUpravy" type="string">
-      Last modification date (`YYYY-MM-DD`), scoped strictly to this record. Does **not** update when linked statements or reports change — see [Local copy](/ruz/how-it-works/local-copy).
+      Last modification date (`YYYY-MM-DD`), scoped strictly to this record. Does **not** update when linked statements or reports change — see [Local copy](/ruz/getting-started/local-storage).
     </ResponseField>
     <ResponseField name="stav" type="string">
       Present only on deleted entities. Always `"ZMAZANÉ"`.
@@ -287,7 +287,7 @@ RÚZ responses are built around two concepts that explain almost everything:
       IDs of the financial reports within this statement.
     </ResponseField>
     <ResponseField name="zdrojDat" type="string">
-      Source system code. See [Codelists](/ruz/codelists) (Data sources table).
+      Source system code. See [Codelists](/ruz/concepts/codelists) (Data sources table).
     </ResponseField>
     <ResponseField name="datumPoslednejUpravy" type="string">
       Last modification date (`YYYY-MM-DD`).
@@ -339,7 +339,7 @@ RÚZ responses are built around two concepts that explain almost everything:
       File attachments.
     </ResponseField>
     <ResponseField name="zdrojDat" type="string">
-      Source system code. See [Codelists](/ruz/codelists) (Data sources table).
+      Source system code. See [Codelists](/ruz/concepts/codelists) (Data sources table).
     </ResponseField>
     <ResponseField name="datumPoslednejUpravy" type="string">
       Last modification date (`YYYY-MM-DD`).
@@ -383,7 +383,7 @@ RÚZ responses are built around two concepts that explain almost everything:
       File attachments.
     </ResponseField>
     <ResponseField name="zdrojDat" type="string">
-      Source system code. See [Codelists](/ruz/codelists) (Data sources table).
+      Source system code. See [Codelists](/ruz/concepts/codelists) (Data sources table).
     </ResponseField>
     <ResponseField name="datumPoslednejUpravy" type="string">
       Last modification date (`YYYY-MM-DD`). Updated when attachments are deleted.

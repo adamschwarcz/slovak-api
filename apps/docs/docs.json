@@ -1,26 +1,47 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
+  "theme": "aspen",
   "name": "Slovak API",
   "colors": {
     "primary": "#16A34A",
     "light": "#07C983",
     "dark": "#15803D"
   },
+  "icons": {
+    "library": "lucide"
+  },
   "favicon": "/favicon.svg",
   "navigation": {
-    "groups": [
+    "global": {
+      "anchors": [
+        {
+          "anchor": "Welcome",
+          "icon": "house",
+          "href": "/"
+        },
+        {
+          "anchor": "GitHub",
+          "icon": "github",
+          "href": "/"
+        }
+      ]
+    },
+    "products": [
       {
-        "group": "Introduction",
-        "pages": ["index"]
-      },
-      {
-        "group": "Register právnických osôb",
-        "pages": [
-          "rpo/getting-started",
+        "product": "Legal Entities (RPO)",
+        "description": "Companies and public authorities",
+        "icon": "building",
+        "groups": [
           {
-            "group": "How it works",
-            "pages": ["rpo/how-it-works/local-copy"]
+            "group": "Getting started",
+            "pages": [
+              "rpo/getting-started/overview",
+              "rpo/getting-started/local-storage"
+            ]
+          },
+          {
+            "group": "Concepts",
+            "pages": ["rpo/concepts/data-models", "rpo/concepts/codelists"]
           },
           {
             "group": "API Reference",
@@ -28,22 +49,26 @@
               "rpo/api-reference/search-entities",
               "rpo/api-reference/get-entity-detail"
             ]
-          },
-          "rpo/data-models",
-          "rpo/codelists"
+          }
         ]
       },
       {
-        "group": "Register účtovných závierok",
-        "pages": [
-          "ruz/getting-started",
+        "product": "Financial Statements (RÚZ)",
+        "description": "Financial statements and reports",
+        "icon": "receipt",
+        "groups": [
           {
-            "group": "How it works",
+            "group": "Getting started",
             "pages": [
-              "ruz/how-it-works/data-access",
-              "ruz/how-it-works/pagination",
-              "ruz/how-it-works/local-copy"
+              "ruz/getting-started/overview",
+              "ruz/getting-started/data-access",
+              "ruz/getting-started/pagination",
+              "ruz/getting-started/local-storage"
             ]
+          },
+          {
+            "group": "Concepts",
+            "pages": ["ruz/concepts/data-models", "ruz/concepts/codelists"]
           },
           {
             "group": "API Reference",
@@ -95,9 +120,7 @@
                 ]
               }
             ]
-          },
-          "ruz/data-models",
-          "ruz/codelists"
+          }
         ]
       }
     ]

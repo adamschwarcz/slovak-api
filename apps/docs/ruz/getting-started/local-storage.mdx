@@ -1,5 +1,5 @@
 ---
-title: "Local copy"
+title: "Local storage"
 description: "Build a local copy of the full RÚZ dataset and keep it up to date."
 ---
 
@@ -13,8 +13,8 @@ RÚZ supports local copies through list endpoints, detail endpoints, and increme
 |----------|-------------|
 | Fetch one entity on demand | REST API |
 | Fetch recently changed entities | REST API |
-| Build a full local copy | Local copy |
-| Keep a local copy up to date | Local copy |
+| Build a full local copy of the entire register | Local storage |
+| Keep your local copy of the register up to date | Local storage |
 
 ## Build your local copy
 
@@ -63,7 +63,7 @@ curl "https://www.registeruz.sk/cruz-public/api/uctovna-jednotka?id=336953"
   <Step title="Repeat for each entity type">
     To keep a complete local copy, repeat the same flow for accounting units, financial statements, financial reports, and annual reports.
     <Tip>
-      To understand the pattern used to retrieve financial statements, financial reports, and annual reports, see the [data access](/ruz/how-it-works/data-access) guide.
+      To understand the pattern used to retrieve financial statements, financial reports, and annual reports, see the [data access](/ruz/getting-started/data-access) guide.
     </Tip>  
   </Step>
 
@@ -97,11 +97,11 @@ curl "https://www.registeruz.sk/cruz-public/api/uctovne-jednotky?zmenene-od=2025
 ## See more
 
 <CardGroup cols={2}>
-  <Card title="Pagination" icon="arrows-rotate" href="/ruz/how-it-works/pagination">
+  <Card title="Pagination" icon="refresh-cw" href="/ruz/getting-started/pagination">
     Learn how to page through identifier list results.
   </Card>
 
-  <Card title="Data access" icon="route" href="/ruz/how-it-works/data-access">
+  <Card title="Data access" icon="route" href="/ruz/getting-started/data-access">
     See how accounting units, statements, reports, and annual reports link together.
   </Card>
 
@@ -109,7 +109,7 @@ curl "https://www.registeruz.sk/cruz-public/api/uctovne-jednotky?zmenene-od=2025
     Review all list endpoints, filters, and response formats.
   </Card>
 
-  <Card title="Entity details" icon="file-lines" href="/ruz/api-reference/entity-details/get-accounting-unit">
+  <Card title="Entity details" icon="file-text" href="/ruz/api-reference/entity-details/get-accounting-unit">
     Fetch full records for accounting units, statements, reports, and annual reports.
   </Card>
 </CardGroup>

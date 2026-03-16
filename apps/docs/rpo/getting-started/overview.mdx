@@ -1,6 +1,6 @@
 ---
-title: "Getting started"
-description: "Use the RPO API to find any legal entity and retrieve its full detail."
+title: Overview
+description: Use the RPO API to find any legal entity and retrieve its full detail.
 ---
 
 ---
@@ -20,7 +20,7 @@ Use RPO when you need to:
 - get entity details such as names, addresses, legal form, status and activities
 - build a company lookup or enrichment flow
 
-<Tip>If you need all records from the RPO dataset at once — for example, to seed your own database — use the [dataset export](/rpo/how-it-works/local-copy) instead of calling the API record by record.</Tip>
+<Tip>If you need all records from the RPO dataset at once — for example, to seed your own database — use [local storage](/rpo/getting-started/local-storage) instead of calling the API record by record.</Tip>
 
 ---
 
@@ -108,7 +108,7 @@ curl "https://api.statistics.sk/rpo/v1/entity/12345678"
 ## Resources
 
 <CardGroup cols={2}>
-  <Card title="Search API reference" icon="magnifying-glass" href="/rpo/api-reference/search-entities">
+  <Card title="Search API reference" icon="search" href="/rpo/api-reference/search-entities">
     Detailed specification of the `/search` endpoint.
   </Card>
 
@@ -116,11 +116,11 @@ curl "https://api.statistics.sk/rpo/v1/entity/12345678"
     Detailed specification of the `/detail` endpoint.
   </Card>
 
-  <Card title="Dataset export" icon="database" href="/rpo/how-it-works/local-copy">
+  <Card title="Local storage" icon="database" href="/rpo/getting-started/local-storage">
     Download the full register as compressed JSON.
   </Card>
 
-  <Card title="Data models" icon="cube" href="/rpo/data-models">
+  <Card title="Data models" icon="layers" href="/rpo/concepts/data-models">
     Types, fields, and the conventions that apply across the entire API.
   </Card>
 </CardGroup>
