@@ -3,9 +3,13 @@
   "theme": "aspen",
   "name": "Slovak API",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#EE1C25",
+    "light": "#F25059",
+    "dark": "#C4131B"
+  },
+  "background": {
+    "light": "#FFFFFF",
+    "dark": "#0D0506"
   },
   "icons": {
     "library": "lucide"
