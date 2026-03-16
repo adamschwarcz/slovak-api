@@ -1,0 +1,30 @@
+---
+title: List municipalities
+description: Returns all municipality codes and labels.
+openapi: ruz/openapi.json GET /api/sidla
+---
+
+You can use this endpoint to resolve the `sidlo` field from the response on an [accounting unit](/ruz/api-reference/entity-details/get-accounting-unit) into a human-readable label.
+
+<Info>The source code for this endpoint is the ŠÚSR codelist `0025/LSUJ2`.</Info>
+
+---
+
+## Common patterns
+
+<AccordionGroup>
+  <Accordion title="Resolve a municipality code">
+    Fetch all municipalities and find the matching label for a `sidlo` code on an accounting unit.
+
+```js Resolve a municipality code
+// 1. Fetch all municipalities
+const { lokacie } = await fetch(`${BASE}/api/sidla`).then(r => r.json());
+
+// 2. Resolve the municipality label for an accounting unit
+const municipality = lokacie.find(m => m.kod === unit.sidlo);
+
+// 3. Log the municipality label
+console.log(municipality?.nazov?.sk);
+```
+  </Accordion>
+</AccordionGroup>

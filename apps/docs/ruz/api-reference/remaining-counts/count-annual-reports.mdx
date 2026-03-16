@@ -1,12 +1,14 @@
 ---
 title: Count annual reports
-description: Returns the number of remaining annual report IDs matching the given filters.
+description: Returns the number of remaining annual report IDs.
 openapi: ruz/openapi.json GET /api/zostavajuce-id/vyrocne-spravy
 ---
 
-Use this endpoint to estimate how many records a sync will process before starting — useful for progress bars, logging, or deciding whether to run a full sync or a targeted one.
+Use this endpoint to estimate how many records a sync will process before starting. For example, you can use it to show a progress bar, build structured logs, or decide whether to run a full sync or a targeted one.
 
 It accepts the same filters as [List annual reports](/ruz/api-reference/list-annual-reports) and returns a single count. It is not required for pagination.
+
+--- 
 
 ## Common patterns
 

@@ -1,0 +1,32 @@
+---
+title: List report templates
+description: Returns all financial report templates as a single list.
+openapi: ruz/openapi.json GET /api/sablony
+---
+
+Returns every template in the register in a single call, with no filters or pagination. Templates define the row structure of financial report table data and are referenced via `idSablony` on each financial report.
+
+<Info>
+  Templates are never deleted, so this list only ever grows. Fetch it once and cache it.
+</Info>
+
+---
+
+## Common patterns
+
+<AccordionGroup>
+  <Accordion title="Build a local template lookup">
+    Since templates are stable and never deleted, a common pattern is to fetch them all upfront and index by `id`. This way you can resolve row labels for any financial report without making a separate request each time.
+
+    ```js Build a local template lookup
+    // 1. Fetch all templates
+    const { sablony } = await fetch(`/api/sablony`).then(r => r.json());
+
+    // 2. Index by template ID for fast lookups
+    const templateMap = Object.fromEntries(sablony.map(t => [t.id, t]));
+
+    // 3. Resolve a template from a financial report
+    const template = templateMap[report.idSablony];
+    ```
+  </Accordion>
+</AccordionGroup>

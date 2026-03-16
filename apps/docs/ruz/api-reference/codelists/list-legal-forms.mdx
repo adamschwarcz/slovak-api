@@ -1,0 +1,30 @@
+---
+title: List legal forms
+description: Returns all legal form codes and labels.
+openapi: ruz/openapi.json GET /api/pravne-formy
+---
+
+You can use this endpoint to resolve the `pravnaForma` field from the response on an [accounting unit](/ruz/api-reference/entity-details/get-accounting-unit) into a human-readable label.
+
+<Info>The source code for this endpoint is the ŠÚSR codelist `0056/FORMA`.</Info>
+
+---
+
+## Common patterns
+
+<AccordionGroup>
+  <Accordion title="Resolve a legal form code">
+    Fetch all legal forms and find the matching label for a `pravnaForma` code on an accounting unit.
+
+```js Resolve a legal form code
+// 1. Fetch all legal forms
+const { klasifikacie } = await fetch(`${BASE}/api/pravne-formy`).then(r => r.json());
+
+// 2. Resolve the legal form label for an accounting unit
+const form = klasifikacie.find(f => f.kod === unit.pravnaForma);
+
+// 3. Log the legal form label
+console.log(form?.nazov?.sk);
+```
+  </Accordion>
+</AccordionGroup>

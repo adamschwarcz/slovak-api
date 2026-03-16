@@ -1,15 +1,15 @@
 ---
-title: How it works
-description: The core pattern behind every RÚZ integration.
+title: Data access
+description: The common pattern used navigate from accounting units to financial data.
 ---
 
 ---
 
-## The common pattern
+## Understand the pattern
 
-Every RÚZ integration follows the same **"drill-down"** pattern regardless of what you're trying to retrieve. Understanding it once means every endpoint in the API will feel familiar.
+Regardless of what you're trying to retrieve, every RÚZ integration follows the same **drill-down** pattern. Once you understand it, the rest of the API becomes much easier to work with.
 
-You never get everything in one call. RÚZ is built around three steps and each step gets you closer to the data you need:
+You never get everything in one call. Each step gets you closer to the data you need:
 
 ```mermaid
 flowchart LR
@@ -22,10 +22,10 @@ flowchart LR
 
 ---
 
-## Entity hierarchy
- 
-Four entity types make up the register. An **accounting unit** is always the starting point and financial statements and annual reports link from it. Financial reports then link further from those.
- 
+## Understand the hierarchy
+
+Four entity types make up the register. An [accounting unit](/ruz/api-reference/entity-details/get-accounting-unit) is always the starting point. Financial statements and annual reports link from it, and financial reports link from those.
+
 ```mermaid
 %%{init: {'flowchart': {'defaultRenderer': 'elk'}}}%%
 flowchart LR
@@ -33,24 +33,24 @@ flowchart LR
   UZ["Financial statement"]
   UV["Financial report"]
   VS["Annual report"]
- 
+
   UJ -->|idUctovnychZavierok| UZ
   UJ -->|idVyrocnychSprav| VS
   UZ -->|idUctovnychVykazov| UV
   VS -->|idUctovnychVykazov| UV
 ```
- 
+
 Each arrow is a field on the parent containing an array of child IDs. You call the child's detail endpoint with those IDs to go one level deeper.
- 
+
 ---
- 
-## Practical examples
+
+## See common flows
 
 The examples below demonstrate the drill-down pattern with real requests and responses. Each one shows a complete flow from listing IDs to retrieving the data you need.
 
 <AccordionGroup>
-  <Accordion title="Getting financial statements and reports">
-   This example demonstrates how you might drill down from an accounting unit all the way down to structured financial statements and reports.
+  <Accordion title="Get financial statements and reports">
+    Drilling from an accounting unit down to structured financial statements and reports.
 
     <Steps>
       <Step title="Find the accounting unit ID">
@@ -69,7 +69,7 @@ The examples below demonstrate the drill-down pattern with real requests and res
       </Step>
 
       <Step title="Fetch the accounting unit">
-        Use the ID to get the full record. The response contains `idUctovnychZavierok` — the IDs of all financial statements filed by this unit.
+        Use the ID to get the full record. The response contains `idUctovnychZavierok`, the IDs of all financial statements filed by this unit.
 
         ```bash Get accounting unit by ID
         curl "https://www.registeruz.sk/cruz-public/api/uctovna-jednotka?id=336953"
@@ -88,7 +88,7 @@ The examples below demonstrate the drill-down pattern with real requests and res
       </Step>
 
       <Step title="Fetch a financial statement">
-        Pick a statement ID from `idUctovnychZavierok` and fetch its detail. The response contains `idUctovnychVykazov` — the IDs of the individual financial reports within this statement.
+        Pick a statement ID from `idUctovnychZavierok` and fetch its detail. The response contains `idUctovnychVykazov`, the IDs of the individual financial reports within this statement.
 
         ```bash Get financial statement by ID
         curl "https://www.registeruz.sk/cruz-public/api/uctovna-zavierka?id=340867"
@@ -143,12 +143,12 @@ The examples below demonstrate the drill-down pattern with real requests and res
     </Steps>
   </Accordion>
 
-  <Accordion title="Getting annual reports">
-    This example demonstrates how you might drill down from an accounting unit all the way down to annual reports.
+  <Accordion title="Get annual reports">
+    Drilling from an accounting unit down to annual report attachments.
 
     <Steps>
       <Step title="Fetch the accounting unit">
-        The accounting unit response contains `idVyrocnychSprav` — the IDs of all annual reports filed by this unit.
+        The accounting unit response contains `idVyrocnychSprav`, the IDs of all annual reports filed by this unit.
 
         ```bash Get accounting unit by ID
         curl "https://www.registeruz.sk/cruz-public/api/uctovna-jednotka?id=635004"
@@ -193,20 +193,20 @@ The examples below demonstrate the drill-down pattern with real requests and res
 </AccordionGroup>
 
 ---
- 
+
 ## Next steps
- 
+
 <CardGroup cols={2}>
-  <Card title="Pagination & syncing" icon="arrows-rotate" href="/apis/ruz/pagination-and-syncing">
-    How to page through identifier lists and keep a local copy in sync.
+  <Card title="Pagination" icon="arrows-rotate" href="/ruz/pagination">
+    How to page through identifier list results.
   </Card>
-  <Card title="Conventions" icon="book-open" href="/apis/ruz/conventions">
-    Null behavior, coded fields, dates, and deleted records.
+  <Card title="Syncing data" icon="arrows-rotate" href="/ruz/syncing-data">
+    How to fetch only recently updated records and keep a local copy in sync.
   </Card>
-  <Card title="Data models" icon="cube" href="/apis/ruz/data-models">
-    Full field reference for every entity type.
+  <Card title="Codelists" icon="book-open" href="/ruz/codelists">
+    Resolve coded fields (legal form, NACE, region, district, etc.) to labels.
   </Card>
-  <Card title="API Reference" icon="code" href="/apis/ruz/api-reference">
+  <Card title="API Reference" icon="code" href="/ruz/api-reference/identifier-lists/list-accounting-units">
     Every endpoint with parameters, responses, and examples.
   </Card>
 </CardGroup>

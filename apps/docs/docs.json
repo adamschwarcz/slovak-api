@@ -19,13 +19,16 @@
         "pages": [
           "rpo/getting-started",
           {
+            "group": "How it works",
+            "pages": ["rpo/how-it-works/local-copy"]
+          },
+          {
             "group": "API Reference",
             "pages": [
               "rpo/api-reference/search-entities",
               "rpo/api-reference/get-entity-detail"
             ]
           },
-          "rpo/dataset-export",
           "rpo/data-models",
           "rpo/codelists"
         ]
@@ -34,58 +37,66 @@
         "group": "Register účtovných závierok",
         "pages": [
           "ruz/getting-started",
-          "ruz/how-it-works",
+          {
+            "group": "How it works",
+            "pages": [
+              "ruz/how-it-works/data-access",
+              "ruz/how-it-works/pagination",
+              "ruz/how-it-works/local-copy"
+            ]
+          },
           {
             "group": "API Reference",
-            "openapi": "ruz/openapi.json",
             "pages": [
               {
                 "group": "Identifier lists",
                 "pages": [
-                  "ruz/api-reference/list-accounting-units",
-                  "ruz/api-reference/list-financial-statements",
-                  "ruz/api-reference/list-financial-reports",
-                  "ruz/api-reference/list-annual-reports"
+                  "ruz/api-reference/identifier-lists/list-accounting-units",
+                  "ruz/api-reference/identifier-lists/list-financial-statements",
+                  "ruz/api-reference/identifier-lists/list-financial-reports",
+                  "ruz/api-reference/identifier-lists/list-annual-reports"
                 ]
               },
               {
                 "group": "Entity details",
                 "pages": [
-                  "ruz/api-reference/get-accounting-unit",
-                  "ruz/api-reference/get-financial-statement",
-                  "ruz/api-reference/get-financial-report",
-                  "ruz/api-reference/get-annual-report"
+                  "ruz/api-reference/entity-details/get-accounting-unit",
+                  "ruz/api-reference/entity-details/get-financial-statement",
+                  "ruz/api-reference/entity-details/get-financial-report",
+                  "ruz/api-reference/entity-details/get-annual-report"
                 ]
               },
               {
                 "group": "Remaining counts",
                 "pages": [
-                  "ruz/api-reference/count-accounting-units",
-                  "ruz/api-reference/count-financial-statements",
-                  "ruz/api-reference/count-financial-reports",
-                  "ruz/api-reference/count-annual-reports"
+                  "ruz/api-reference/remaining-counts/count-accounting-units",
+                  "ruz/api-reference/remaining-counts/count-financial-statements",
+                  "ruz/api-reference/remaining-counts/count-financial-reports",
+                  "ruz/api-reference/remaining-counts/count-annual-reports"
                 ]
               },
               {
                 "group": "Templates",
-                "pages": ["GET /api/sablony", "GET /api/sablona"]
+                "pages": [
+                  "ruz/api-reference/templates/list-report-templates",
+                  "ruz/api-reference/templates/get-report-template"
+                ]
               },
               {
-                "group": "Codebooks",
+                "group": "Codelists",
                 "pages": [
-                  "GET /api/sk-nace",
-                  "GET /api/pravne-formy",
-                  "GET /api/druhy-vlastnictva",
-                  "GET /api/velkosti-organizacie",
-                  "GET /api/kraje",
-                  "GET /api/okresy",
-                  "GET /api/sidla"
+                  "ruz/api-reference/codelists/list-legal-forms",
+                  "ruz/api-reference/codelists/list-sk-nace",
+                  "ruz/api-reference/codelists/list-ownership-types",
+                  "ruz/api-reference/codelists/list-organisation-sizes",
+                  "ruz/api-reference/codelists/list-regions",
+                  "ruz/api-reference/codelists/list-districts",
+                  "ruz/api-reference/codelists/list-municipalities"
                 ]
               }
             ]
           },
-          "ruz/pagination",
-          "ruz/syncing-data"
+          "ruz/codelists"
         ]
       }
     ]

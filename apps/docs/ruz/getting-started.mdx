@@ -34,7 +34,7 @@ RÚZ has three types of endpoints:
 | -------------------- | -------------------------------------------------------------------------------- |
 | **Identifier lists** | Returns paginated arrays of IDs filtered by `zmenene-od` (changed since).        |
 | **Entity details**   | Returns the full record for one entity by `id`.                                  |
-| **Codebooks**        | Returns reference data — legal forms, NACE, regions, districts, municipalities.  |
+| **Codelists**        | Returns reference data — legal forms, NACE, regions, districts, municipalities.  |
 
 ## How to start
 
@@ -112,79 +112,11 @@ flowchart LR
 
 ---
 
-## Pagination
-
-All identifier list endpoints use a cursor pattern. When `existujeDalsieId` is `true`, fetch the next page by passing the last ID from the current response as `pokracovat-za-id`.
-
-```bash Paginated request example
-# First page
-curl ".../api/uctovne-jednotky?zmenene-od=2000-01-01&max-zaznamov=100"
-
-# Next page
-curl ".../api/uctovne-jednotky?zmenene-od=2000-01-01&max-zaznamov=100&pokracovat-za-id=12700"
-```
-
-Keep paginating until `existujeDalsieId` is `false`.
-
-<Info>
-  Default page size is 1000. Maximum is 10000. Use smaller pages during development.
-</Info>
-
----
-
-## Incremental sync
-
-If you want to maintain a full local copy of Slovakia’s register of financial statements — for example to power search, run analysis, or avoid repeated API calls — you don't need to fetch everything on each run. The `zmenene-od` parameter lets you request only records that changed since a given date, so each run only processes what's new or updated.
-
-The pattern is the same for all entity types:
-
-1. **First run** — use `zmenene-od=2000-01-01` and store the date you started.
-2. **Later runs** — use your stored started date, then update it to when this run started.
-3. **Sub-day precision** — use a timestamp: `zmenene-od=2024-06-01T12:00:00Z`.
-
-```js Incremental sync example
-const since = loadLastSyncDate() ?? "2000-01-01";
-const runStarted = new Date().toISOString();
-
-let cursor = null;
-do {
-  const params = new URLSearchParams({ "zmenene-od": since, "max-zaznamov": "1000" });
-  if (cursor) params.set("pokracovat-za-id", cursor);
-
-  const { id, existujeDalsieId } = await fetch(`/api/uctovne-jednotky?${params}`).then(r => r.json());
-  await processIds(id);
-
-  cursor = existujeDalsieId ? id.at(-1) : null;
-} while (cursor);
-
-saveLastSyncDate(runStarted);
-```
-
-<Warning>
-  `zmenene-od` tracks changes to the entity itself — not its linked children. A new financial statement under an accounting unit does not update the unit's `datumPoslednejUpravy`. Sync each entity type with its own list endpoint.
-</Warning>
-
----
-
-## Deleted records
-
-Deletions do happen. A deleted entity still appears in the changed-ID list, but its detail returns a minimal record with `stav: "ZMAZANÉ"`.
-
-```json Deleted record example
-{ "id": 316853, "datumPoslednejUpravy": "2013-08-21", "stav": "ZMAZANÉ" }
-```
-
-<Info>
-  Child records are also deleted and appear in their respective changed-ID lists. Check for `stav` on every detail response.
-</Info>
-
----
-
 ## Considerations
 
 - All dates are `YYYY-MM-DD`. Report periods use `YYYY-MM`.
 - Fields with no value are omitted — a missing key means no value.
-- Categorical values are returned as codes. Resolve them with the [codebook endpoints](/apis/ruz/codelists).
+- Categorical values are returned as codes. Resolve them with the [codelist endpoints](/apis/ruz/codelists).
 - The current API version is returned in the `X-API-Version` response header.
 - Invalid or missing parameters return `400`. An unknown `id` returns `404`.
 ---
@@ -204,7 +136,7 @@ Deletions do happen. A deleted entity still appears in the changed-ID list, but 
     How units, statements, reports, and annual reports relate to each other.
   </Card>
 
-  <Card title="Codebooks" icon="book" href="/apis/ruz/codelists">
+  <Card title="Codelists" icon="book" href="/apis/ruz/codelists">
     Legal forms, NACE, ownership types, regions, districts, and municipalities.
   </Card>
 </CardGroup>

@@ -1,0 +1,6 @@
+Codes are stable keys that never change — the human-readable label can. A field value might get a wording update, a typo fix, or a punctuation change in the source data. The code behind it won't.
+
+Two situations where this matters:
+
+- **Storing or comparing data.** Always store the code, not the label. Matching on a label that could silently change will eventually break.
+- **Building in another language.** Use the code as a key into your own translation table instead of parsing Slovak strings.

@@ -1,0 +1,30 @@
+---
+title: List SK NACE codes
+description: Returns all SK NACE economic activity codes and labels.
+openapi: ruz/openapi.json GET /api/sk-nace
+---
+
+You can use this endpoint to resolve the `skNace` field from the response on an [accounting unit](/ruz/api-reference/entity-details/get-accounting-unit) into a human-readable label.
+
+<Info>The source code for this endpoint is the ŠÚSR codelist `5205/SKNACE5`.</Info>
+
+---
+
+## Common patterns
+
+<AccordionGroup>
+  <Accordion title="Resolve an SK NACE code">
+    Fetch all SK NACE codes and find the matching label for a `skNace` code on an accounting unit.
+
+```js Resolve an SK NACE code
+// 1. Fetch all SK NACE codes
+const { klasifikacie } = await fetch(`${BASE}/api/sk-nace`).then(r => r.json());
+
+// 2. Resolve the activity label for an accounting unit
+const activity = klasifikacie.find(a => a.kod === unit.skNace);
+
+// 3. Log the SK NACE label
+console.log(activity?.nazov?.sk);
+```
+  </Accordion>
+</AccordionGroup>

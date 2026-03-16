@@ -1,0 +1,30 @@
+---
+title: List regions
+description: Returns all region codes and labels.
+openapi: ruz/openapi.json GET /api/kraje
+---
+
+You can use this endpoint to resolve the `kraj` field from the response on an [accounting unit](/ruz/api-reference/entity-details/get-accounting-unit) into a human-readable label.
+
+<Info>The source code for this endpoint is the ŠÚSR codelist `0023/RSUJ3`.</Info>
+
+---
+
+## Common patterns
+
+<AccordionGroup>
+  <Accordion title="Resolve a region code">
+    Fetch all regions and find the matching label for a `kraj` code on an accounting unit.
+
+```js Resolve a region code
+// 1. Fetch all regions
+const { lokacie } = await fetch(`${BASE}/api/kraje`).then(r => r.json());
+
+// 2. Resolve the region label for an accounting unit
+const region = lokacie.find(r => r.kod === unit.kraj);
+
+// 3. Log the region label
+console.log(region?.nazov?.sk);
+```
+  </Accordion>
+</AccordionGroup>

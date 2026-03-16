@@ -1,0 +1,30 @@
+---
+title: List districts
+description: Returns all district codes and labels.
+openapi: ruz/openapi.json GET /api/okresy
+---
+
+You can use this endpoint to resolve the `okres` field from the response on an [accounting unit](/ruz/api-reference/entity-details/get-accounting-unit) into a human-readable label.
+
+<Info>The source code for this endpoint is the ŠÚSR codelist `0024/LSUJ1`.</Info>
+
+---
+
+## Common patterns
+
+<AccordionGroup>
+  <Accordion title="Resolve a district code">
+    Fetch all districts and find the matching label for an `okres` code on an accounting unit.
+
+```js Resolve a district code
+// 1. Fetch all districts
+const { lokacie } = await fetch(`${BASE}/api/okresy`).then(r => r.json());
+
+// 2. Resolve the district label for an accounting unit
+const district = lokacie.find(d => d.kod === unit.okres);
+
+// 3. Log the district label
+console.log(district?.nazov?.sk);
+```
+  </Accordion>
+</AccordionGroup>

@@ -1,0 +1,30 @@
+---
+title: List organisation sizes
+description: Returns all organisation size codes and labels.
+openapi: ruz/openapi.json GET /api/velkosti-organizacie
+---
+
+You can use this endpoint to resolve the `velkostOrganizacie` field from the response on an [accounting unit](/ruz/api-reference/entity-details/get-accounting-unit) into a human-readable label.
+
+<Info>The source code for this endpoint is the ŠÚSR codelist `0073/KATP97`.</Info>
+
+---
+
+## Common patterns
+
+<AccordionGroup>
+  <Accordion title="Resolve an organisation size code">
+    Fetch all organisation sizes and find the matching label for a `velkostOrganizacie` code on an accounting unit.
+
+```js Resolve an organisation size code
+// 1. Fetch all organisation sizes
+const { klasifikacie } = await fetch(`${BASE}/api/velkosti-organizacie`).then(r => r.json());
+
+// 2. Resolve the size label for an accounting unit
+const size = klasifikacie.find(s => s.kod === unit.velkostOrganizacie);
+
+// 3. Log the organisation size label
+console.log(size?.nazov?.sk);
+```
+  </Accordion>
+</AccordionGroup>

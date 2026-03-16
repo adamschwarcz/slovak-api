@@ -1,0 +1,30 @@
+---
+title: List ownership types
+description: Returns all ownership type codes and labels.
+openapi: ruz/openapi.json GET /api/druhy-vlastnictva
+---
+
+You can use this endpoint to resolve the `druhVlastnictva` field from the response on an [accounting unit](/ruz/api-reference/entity-details/get-accounting-unit) into a human-readable label.
+
+<Info>The source code for this endpoint is the ŠÚSR codelist `0036/DRVLST`.</Info>
+
+---
+
+## Common patterns
+
+<AccordionGroup>
+  <Accordion title="Resolve an ownership type code">
+    Fetch all ownership types and find the matching label for a `druhVlastnictva` code on an accounting unit.
+
+```js Resolve an ownership type code
+// 1. Fetch all ownership types
+const { klasifikacie } = await fetch(`${BASE}/api/druhy-vlastnictva`).then(r => r.json());
+
+// 2. Resolve the ownership label for an accounting unit
+const ownership = klasifikacie.find(o => o.kod === unit.druhVlastnictva);
+
+// 3. Log the ownership type label
+console.log(ownership?.nazov?.sk);
+```
+  </Accordion>
+</AccordionGroup>

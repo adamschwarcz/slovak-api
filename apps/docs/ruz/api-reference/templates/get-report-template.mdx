@@ -1,0 +1,47 @@
+---
+title: Get report template
+description: Returns the row and column structure for a financial report's table.
+openapi: ruz/openapi.json GET /api/sablona
+---
+
+Templates define the row labels for `obsah.tabulky` in a financial report. The report only contains numeric values. Use `idSablony` from the financial report to fetch the matching template and map each value to its label.
+
+<Info>
+  Templates are never deleted. Once you've fetched a template, you can cache it safely.
+</Info>
+
+---
+
+## Common patterns
+
+<AccordionGroup>
+  <Accordion title="Map table data to row labels">
+    A financial report's `tabulky` contains raw numeric values. Combine it with the matching template to attach a Slovak label to each row.
+```js Map table data to row labels
+    // 1. Fetch the financial report and its template
+    const report = await fetchReport(686260);
+    const template = await fetchTemplate(report.idSablony);
+
+    // 2. Map each row value to its Slovak label
+    report.obsah.tabulky.forEach((table, i) => {
+      const templateTable = template.tabulky[i];
+      table.data.forEach((value, rowIndex) => {
+        const label = templateTable.riadky[rowIndex]?.text?.sk;
+        console.log(`${label}: ${value}`);
+      });
+    });
+```
+  </Accordion>
+
+  <Accordion title="Check if a template is still in use">
+    `platneDo` is absent when the template is still active. Useful for identifying legacy templates when auditing historical financial reports.
+```js Check template validity
+    // 1. Fetch the template
+    const template = await fetchTemplate(98);
+
+    // 2. Check whether it is still in use
+    const isActive = template.platneDo == null;
+    console.log(isActive ? 'Template is active' : `Replaced on ${template.platneDo}`);
+```
+  </Accordion>
+</AccordionGroup>

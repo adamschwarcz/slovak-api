@@ -1,30 +1,24 @@
 ---
-title: "Dataset export"
-description: "Download the full RPO register as compressed JSON files."
+title: "Local copy"
+description: "Build a local copy of the full RPO register and keep it up to date."
 ---
 
 ---
 
-## How it works
+## Choose a method
 
-The RPO dataset export gives you the full RPO register as compressed JSON files. It is the right choice when you need a local copy of the register or want to process many entities at once.
-
----
-
-## API or export?
+RPO supports local copies by downloading the full register as compressed JSON files. Use it when you need the full register in your own system or want to process many entities at once.
 
 | Use case | Best choice |
 |----------|-------------|
 | Look up a single entity by IČO | REST API |
 | Fetch one entity on demand | REST API |
-| Store the full register locally | Dataset export |
-| Process many entities at once | Dataset export |
-| Build a search index or analytics pipeline | Dataset export |
-| Keep your database in sync | Dataset export |
+| Build a full local copy | Local copy |
+| Process many entities at once | Local copy |
+| Build a search index or analytics pipeline | Local copy |
+| Keep your database in sync | Local copy |
 
----
-
-## Export location
+## Find the export files
 
 All files are publicly available at:
 
@@ -36,19 +30,21 @@ No authentication required.
 
 ---
 
-## Batch types
+## Understand the export
 
-The export is published in two batch types.
+The export is published in two batch types:
 
 ### Init batch
 
 A full snapshot of the register. Use this to build your initial baseline.
 
-- **Prefix:** `batch-init/`
-- **Pattern:** `init_yyyy-mm-dd_nnn.json.gz`
-- **Generated:** monthly, on the first Saturday of the month
+| Field | Value |
+| ----- | ----- |
+| File prefix | `batch-init/` |
+| Filename pattern | `init_yyyy-mm-dd_nnn.json.gz` |
+| Update frequency | Monthly, on the first Saturday of the month |
 
-```
+```text Example init batch files
 batch-init/init_2025-07-05_001.json.gz
 batch-init/init_2025-07-05_002.json.gz
 ...
@@ -59,18 +55,20 @@ batch-init/init_2025-07-05_022.json.gz
 
 Incremental updates containing records added or changed since the previous day.
 
-- **Prefix:** `batch-daily/`
-- **Pattern:** `actual_yyyy-mm-dd.json.gz`
-- **Generated:** daily
+| Field | Value |
+| ----- | ----- |
+| File prefix | `batch-daily/` |
+| Filename pattern | `actual_yyyy-mm-dd.json.gz` |
+| Update frequency | Daily |
 
-```
+```text Example daily batch files
 batch-daily/actual_2025-07-06.json.gz
 batch-daily/actual_2025-07-07.json.gz
+...
+batch-daily/actual_2025-07-15.json.gz
 ```
 
----
-
-## What the files contain
+### File contents
 
 Each file contains compressed JSON records shaped like the [Detail API response](/api-reference/detail-id), including identifiers, names, addresses, legal form, legal status, activities, stakeholders, statutory bodies, and organization units.
 
@@ -81,7 +79,7 @@ Two fields present in the live API are not included in export files:
 
 ---
 
-## Recommended workflow
+## Build your local copy
 
 <Steps>
   <Step title="Download the latest init batch">
@@ -104,7 +102,7 @@ Two fields present in the live API are not included in export files:
     Insert or upsert records into your database, warehouse, or search index. The record shape follows the [Detail API response](/api-reference/detail-id), so the API reference is useful here.
   </Step>
 
-  <Step title="Stay current with daily batches">
+  <Step title="Keep it up to date">
     Once your baseline is loaded, apply daily batches to keep your copy current.
 
     ```bash
@@ -115,7 +113,7 @@ Two fields present in the live API are not included in export files:
 
 ---
 
-## Considerations
+## Review limits
 
 - Export batches are retained for **45 days only** — download files before they expire.
 - Data refreshes overnight — recent changes may not appear for up to **24 hours**.
@@ -123,7 +121,7 @@ Two fields present in the live API are not included in export files:
 
 ---
 
-## Resources
+## See more
 
 <CardGroup cols={2}>
   <Card title="Getting started" icon="rocket" href="/rpo/getting-started">
