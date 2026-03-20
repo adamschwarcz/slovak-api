@@ -1,0 +1,9 @@
+# Local and CI scans — see https://github.com/gitleaks/gitleaks
+title = "slovak-api"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Mintlify doc examples in Cursor rules (placeholder Bearer tokens)"
+paths = ['''\.cursor/rules/mintlify\.mdc''']

@@ -2,15 +2,20 @@
   "name": "slovak-api",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "description": "Community documentation for Slovak public APIs (Mintlify)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/adamschwarcz/slovak-api.git"
+  },
   "workspaces": [
     "apps/*"
   ],
   "scripts": {
-    "dev": "concurrently -n web,docs -c blue,green \"npm run dev -w web\" \"npm run dev -w docs\"",
-    "dev:web": "npm run dev -w web",
-    "dev:docs": "npm run dev -w docs"
-  },
-  "devDependencies": {
-    "concurrently": "^9"
+    "dev": "npm run dev -w docs",
+    "dev:docs": "npm run dev -w docs",
+    "build": "npm run build -w docs"
   }
 }

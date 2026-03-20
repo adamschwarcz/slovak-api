@@ -1,55 +1,47 @@
-# Mintlify Starter Kit
+# Documentation (`apps/docs`)
 
-Use the starter kit to get your docs deployed and ready to customize.
+Mintlify site for [Slovak API](https://slovakapi.dev) — community documentation for Slovak public APIs (RPO, RÚZ).
 
-Click the green **Use this template** button at the top of this repo to copy the Mintlify starter kit. The starter kit contains examples with
+## Prerequisites
 
-- Guide pages
-- Navigation
-- Customizations
-- API reference pages
-- Use of popular components
+- **Node.js** 20.x or 22.x (LTS recommended)
+- npm (ships with Node)
 
-**[Follow the full quickstart guide](https://starter.mintlify.com/quickstart)**
+## Install and run locally
 
-## AI-assisted writing
-
-Set up your AI coding tool to work with Mintlify:
+From the **repository root**:
 
 ```bash
-npx skills add https://mintlify.com/docs
+npm install
+npm run dev:docs
 ```
 
-This command installs Mintlify's documentation skill for your configured AI tools like Claude Code, Cursor, Windsurf, and others. The skill includes component reference, writing standards, and workflow guidance.
+This runs `mint dev` on port **3001**. Open the URL shown in the terminal (typically `http://localhost:3001`).
 
-See the [AI tools guides](/ai-tools) for tool-specific setup.
+You can also run from this directory after installing root dependencies:
 
-## Development
-
-Install the [Mintlify CLI](https://www.npmjs.com/package/mint) to preview your documentation changes locally. To install, use the following command:
-
-```
-npm i -g mint
+```bash
+npm run dev
 ```
 
-Run the following command at the root of your documentation, where your `docs.json` is located:
+## Validate
 
+Strict validation (MDX, config, OpenAPI) — same check used in CI:
+
+```bash
+npm run build
 ```
-mint dev
-```
 
-View your local preview at `http://localhost:3000`.
+Run from repo root: `npm run build` or `npm run build -w docs`.
 
-## Publishing changes
+## Mintlify CLI
 
-Install our GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app) to propagate changes from your repo to your deployment. Changes are deployed to production automatically after pushing to the default branch.
+The `mint` CLI is a dev dependency of this workspace. Global install is optional: [Mint CLI on npm](https://www.npmjs.com/package/mint).
 
-## Need help?
+## Deploy
 
-### Troubleshooting
+If the repo is connected to [Mintlify](https://mintlify.com), pushes to the default branch usually deploy automatically via their GitHub app. Check your Mintlify dashboard for the exact setup.
 
-- If your dev environment isn't running: Run `mint update` to ensure you have the most recent version of the CLI.
-- If a page loads as a 404: Make sure you are running in a folder with a valid `docs.json`.
+## License
 
-### Resources
-- [Mintlify documentation](https://mintlify.com/docs)
+Documentation and code in this repository are licensed under the MIT License — see the [`LICENSE`](../../LICENSE) file in the repository root.
