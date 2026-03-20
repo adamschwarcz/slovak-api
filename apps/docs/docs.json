@@ -17,6 +17,11 @@
     "library": "lucide"
   },
   "favicon": "/favicon.svg",
+  "seo": {
+    "metatags": {
+      "canonical": "https://slovakapi.dev"
+    }
+  },
   "navigation": {
     "global": {
       "anchors": [
