@@ -3,13 +3,15 @@
   "theme": "aspen",
   "name": "Slovak API",
   "colors": {
-    "primary": "#EE1C25",
-    "light": "#F25059",
-    "dark": "#C4131B"
+    "primary": "#0B4EA2",
+    "light": "#3B7FD4",
+    "dark": "#EE1C25"
   },
   "background": {
-    "light": "#FFFFFF",
-    "dark": "#0D0506"
+    "color": {
+      "light": "#FFF",
+      "dark": "#020B18"
+    }
   },
   "icons": {
     "library": "lucide"
@@ -130,7 +132,7 @@
     ]
   },
   "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
+    "light": "/images/logo-light.svg",
+    "dark": "/images/logo-dark.svg"
   }
 }
