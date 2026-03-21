@@ -9,9 +9,25 @@ This project is **not** affiliated with any Slovak government body. See the [wel
 
 ## Repository layout
 
-| Path        | Description                                      |
-| ----------- | ------------------------------------------------ |
-| `apps/docs` | [Mintlify](https://mintlify.com) documentation site (MDX, OpenAPI, `docs.json`) |
+| Path           | Description                                                                 |
+| -------------- | ----------------------------------------------------------------------------- |
+| `apps/docs`    | [Mintlify](https://mintlify.com) documentation site (MDX, OpenAPI, `docs.json`) |
+| `packages/sdk` | TypeScript SDK [`@slovak-api/sdk`](packages/sdk/README.md) (`SlovakAPI().entities…`) |
+
+## SDK
+
+```bash
+npm install @slovak-api/sdk
+```
+
+```ts
+import { SlovakAPI } from "@slovak-api/sdk";
+
+const api = SlovakAPI();
+await api.entities.search({ identifier: "31333565" });
+```
+
+See [packages/sdk/README.md](packages/sdk/README.md).
 
 ## Prerequisites
 

@@ -7,7 +7,7 @@ Thanks for helping improve Slovak API docs.
 1. Fork the repository and create a branch from `main`.
 2. Install dependencies from the repo root: `npm install`.
 3. Run `npm run dev` and edit pages under [`apps/docs`](apps/docs).
-4. Before opening a PR, run `npm run build` (runs `mint validate` — fails on MDX or config issues).
+4. Before opening a PR, run `npm run build` (runs `mint validate` — fails on MDX or config issues). If you touch `packages/sdk`, also run `npm run build:sdk` and `npm test -w @slovak-api/sdk`.
 5. Optional: run `gitleaks detect --source .` to ensure no credentials were committed (see [SECURITY.md](SECURITY.md)).
 
 ## Documentation conventions

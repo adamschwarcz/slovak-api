@@ -26,6 +26,12 @@ jobs:
       - name: Validate documentation
         run: npm run build
 
+      - name: Build SDK
+        run: npm run build:sdk
+
+      - name: Test SDK
+        run: npm test -w @slovak-api/sdk
+
       - name: Gitleaks
         uses: gitleaks/gitleaks-action@v2
         env:

@@ -11,11 +11,15 @@
     "url": "https://github.com/adamschwarcz/slovak-api.git"
   },
   "workspaces": [
-    "apps/*"
+    "apps/*",
+    "packages/*"
   ],
   "scripts": {
     "dev": "npm run dev -w docs",
     "dev:docs": "npm run dev -w docs",
-    "build": "npm run build -w docs"
+    "build": "npm run build -w docs",
+    "build:sdk": "npm run build -w @slovak-api/sdk",
+    "test:sdk": "npm test -w @slovak-api/sdk",
+    "test": "npm run build -w docs && npm test -w @slovak-api/sdk"
   }
 }

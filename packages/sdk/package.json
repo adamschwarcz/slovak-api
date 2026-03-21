@@ -1,0 +1,44 @@
+{
+  "name": "@slovak-api/sdk",
+  "version": "0.2.2",
+  "description": "TypeScript SDK for Slovak public data — legal entities (RPO) today, more sources soon.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/adamschwarcz/slovak-api.git",
+    "directory": "packages/sdk"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./helpers": {
+      "types": "./dist/helpers.d.ts",
+      "import": "./dist/helpers.js"
+    }
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "generate": "openapi-typescript ../../apps/docs/rpo/openapi.json -o src/internal/rpo/types.gen.ts",
+    "build": "tsup",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.10.1",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  }
+}
