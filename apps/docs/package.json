@@ -7,6 +7,6 @@
     "build": "mint validate"
   },
   "devDependencies": {
-    "mint": "^4.2.444"
+    "mint": "^4.2.459"
   }
 }
